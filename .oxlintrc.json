@@ -1,0 +1,25 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "ignorePatterns": [
+        "out",
+        "src/model/ftp/lib"
+    ],
+    "rules": {
+        "no-async-promise-executor": "off",
+        "no-control-regex": "off",
+        "no-unused-vars": [
+            "warn",
+            {
+                "args": "none",
+                "caughtErrors": "none"
+            }
+        ],
+        "no-unused-expressions": [
+            "warn",
+            {
+                "allowShortCircuit": true,
+                "allowTernary": true
+            }
+        ]
+    }
+}

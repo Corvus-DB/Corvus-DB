@@ -1,0 +1,7 @@
+.ssh { height: 100vh; display: flex; flex-direction: column; background: var(--vscode-terminal-background, var(--vscode-editor-background)); }
+.ssh-screen { flex: 1; min-height: 0; padding: 8px 0 0 10px; }
+.ssh footer { display: flex; align-items: center; gap: 7px; padding: 3px 10px; color: var(--muted); border-top: 1px solid var(--line); }
+.ssh footer i { width: 8px; height: 8px; border-radius: 50%; background: var(--vscode-charts-yellow); }
+.ssh footer.on i { background: var(--vscode-testing-iconPassed, #3fb950); }
+.ssh footer.off i { background: var(--vscode-errorForeground); }
+.ssh-search { position: absolute; top: 8px; right: 22px; z-index: 5; width: 320px; padding: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 2px 8px var(--vscode-widget-shadow); }

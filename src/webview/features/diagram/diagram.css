@@ -1,0 +1,8 @@
+.diagram { display: flex; flex-direction: column; height: 100%; }
+.diagram > header { display: flex; align-items: center; gap: 8px; flex: none; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.diagram > header .button { min-height: 24px; max-width: 320px; overflow: hidden; }
+.diagram .find { width: 190px; } .diagram .find .input { min-height: 24px; }
+.diagram > svg { flex: 1; min-height: 0; width: 100%; touch-action: none; user-select: none; cursor: grab; outline: none; }
+.diagram > svg:active { cursor: grabbing; }
+.diagram .box { cursor: pointer; outline: none; }
+.diagram .box:focus-visible > rect { stroke: var(--focus); stroke-width: 2; }

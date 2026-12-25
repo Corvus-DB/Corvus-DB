@@ -1,0 +1,2212 @@
+{
+  "name": "corvus-db",
+  "displayName": "Corvus DB: SQL and NoSQL Database Client",
+  "description": "MySQL, PostgreSQL, SQL Server, Oracle, SQLite, MongoDB, Redis, Elasticsearch, Snowflake and many more databases, with queues, files and servers in the same list, and still growing. Results open in the bottom panel.",
+  "version": "1.0.0",
+  "publisher": "LxanderCorvus",
+  "icon": "resources/logo.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Keymaps"
+  ],
+  "keywords": [
+    "database",
+    "database client",
+    "sql",
+    "mysql",
+    "mariadb",
+    "postgresql",
+    "sql server",
+    "oracle",
+    "sqlite",
+    "duckdb",
+    "mongodb",
+    "redis",
+    "elasticsearch",
+    "cassandra",
+    "neo4j",
+    "clickhouse",
+    "snowflake",
+    "bigquery",
+    "databricks",
+    "kafka"
+  ],
+  "activationEvents": [
+    "onLanguage:sql",
+    "onLanguage:es"
+  ],
+  "main": "./out/host/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "es",
+        "aliases": [
+          "ElasticSearch",
+          "es",
+          "elasticsearch"
+        ],
+        "extensions": [
+          "es"
+        ],
+        "configuration": "./syntaxes/es.configuration.json"
+      },
+      {
+        "id": "sql",
+        "extensions": [
+          ".sql",
+          ".dsql"
+        ],
+        "aliases": [
+          "SQL"
+        ],
+        "configuration": "./syntaxes/language-configuration.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "sql",
+        "path": "./syntaxes/snippets.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "sql",
+        "scopeName": "source.sql",
+        "path": "./syntaxes/mysql.tmLanguage.json"
+      },
+      {
+        "language": "es",
+        "scopeName": "source.es",
+        "path": "./syntaxes/es.tmLanguage.json"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "corvusDB",
+          "title": "Corvus DB",
+          "icon": "resources/icon/corvusDB.svg"
+        }
+      ],
+      "panel": [
+        {
+          "id": "corvusDB-results",
+          "title": "Results",
+          "icon": "$(table)"
+        }
+      ]
+    },
+    "customEditors": [
+      {
+        "viewType": "corvusDB.table",
+        "displayName": "Table definition",
+        "selector": [
+          {
+            "filenamePattern": "corvusdb-table:/**"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "corvusDB.file",
+        "displayName": "Corvus DB",
+        "selector": [
+          {
+            "filenamePattern": "*.sqlite"
+          },
+          {
+            "filenamePattern": "*.sqlite3"
+          },
+          {
+            "filenamePattern": "*.db"
+          },
+          {
+            "filenamePattern": "*.db3"
+          },
+          {
+            "filenamePattern": "*.s3db"
+          },
+          {
+            "filenamePattern": "*.duckdb"
+          },
+          {
+            "filenamePattern": "*.ddb"
+          },
+          {
+            "filenamePattern": "*.parquet"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "views": {
+      "corvusDB": [
+        {
+          "id": "corvusDB.connections",
+          "name": "Connections",
+          "icon": "$(database)"
+        }
+      ],
+      "corvusDB-results": [
+        {
+          "id": "corvusDB.results",
+          "name": "Results",
+          "type": "webview",
+          "icon": "$(table)"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "corvusDB.database.open",
+        "title": "Open Database...",
+        "icon": "$(database)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.table.open",
+        "title": "Go to Table...",
+        "icon": "$(table)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.diagram.open",
+        "title": "Table Diagram",
+        "icon": "$(type-hierarchy)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.query.new",
+        "title": "Open Query File",
+        "icon": "$(new-file)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.struct.diff",
+        "title": "%command.struct.diff%",
+        "category": "Corvus DB",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "corvusDB.history.open",
+        "title": "%command.history.open%",
+        "category": "Corvus DB",
+        "icon": "$(history)"
+      },
+      {
+        "command": "corvusDB.setting.open",
+        "title": "%command.setting.open%",
+        "category": "Corvus DB",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "corvusDB.refresh",
+        "title": "%command.refresh%",
+        "category": "Corvus DB",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "corvusDB.host.copy",
+        "title": "%command.host.copy%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.name.copy",
+        "title": "%command.name.copy%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.query.add",
+        "title": "%command.query.add%",
+        "icon": "$(add)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.query.rename",
+        "title": "%command.query.rename%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.query.delete",
+        "title": "%command.query.delete%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.query.run",
+        "title": "%command.query.run%",
+        "icon": "$(run)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.connection.add",
+        "title": "%command.connection.add%",
+        "icon": "$(add)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.connection.edit",
+        "title": "%command.connection.edit%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.connection.config",
+        "title": "%command.connection.config%",
+        "icon": "$(gear)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.connection.disable",
+        "title": "%command.connection.disable%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.server.info",
+        "title": "%command.server.info%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.connection.delete",
+        "title": "%command.connection.delete%",
+        "category": "Corvus DB",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "corvusDB.database.add",
+        "title": "%command.database.add%",
+        "icon": "$(add)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.db.drop",
+        "title": "%command.db.drop%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.runQuery",
+        "title": "%command.runQuery%",
+        "category": "Corvus DB",
+        "icon": "$(run)"
+      },
+      {
+        "command": "corvusDB.runAllQuery",
+        "title": "%command.runAllQuery%",
+        "category": "Corvus DB",
+        "icon": "$(run)"
+      },
+      {
+        "command": "corvusDB.runQueryInNewTab",
+        "title": "%command.runQueryInNewTab%",
+        "category": "Corvus DB",
+        "icon": "$(empty-window)"
+      },
+      {
+        "command": "corvusDB.results.flip",
+        "title": "Results: Rows as Columns, and back",
+        "icon": "$(split-horizontal)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.explain",
+        "title": "Explain Query",
+        "icon": "$(type-hierarchy-sub)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.transaction.begin",
+        "title": "Begin Transaction",
+        "icon": "$(git-commit)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.transaction.commit",
+        "title": "Commit Transaction",
+        "icon": "$(check)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.transaction.rollback",
+        "title": "Roll Back Transaction",
+        "icon": "$(discard)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.query.switch",
+        "title": "%command.query.switch%",
+        "category": "Corvus DB",
+        "icon": "$(symbol-file)"
+      },
+      {
+        "command": "corvusDB.data.import",
+        "title": "%command.data.import%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.data.export",
+        "title": "%command.data.export%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.struct.export",
+        "title": "%command.struct.export%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.document.generate",
+        "title": "%command.document.generate%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.db.active",
+        "title": "%command.db.active%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.table.truncate",
+        "title": "%command.table.truncate%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.db.truncate",
+        "title": "%command.db.truncate%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.table.drop",
+        "title": "%command.table.drop%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.mock.run",
+        "title": "%command.mock.run%",
+        "category": "Corvus DB",
+        "icon": "$(run)"
+      },
+      {
+        "command": "corvusDB.mock.table",
+        "title": "%command.mock.table%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.table.design",
+        "title": "%comman.table.design%",
+        "category": "Corvus DB",
+        "icon": "$(symbol-structure)"
+      },
+      {
+        "command": "corvusDB.column.add",
+        "title": "%command.column.add%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.column.up",
+        "title": "%command.column.up%",
+        "category": "Corvus DB",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "corvusDB.column.down",
+        "title": "%command.column.down%",
+        "category": "Corvus DB",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "corvusDB.table.source",
+        "title": "%command.table.source%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.view.source",
+        "title": "%command.view.source%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.table.show",
+        "title": "%command.table.show%",
+        "category": "Corvus DB",
+        "icon": "$(list-flat)"
+      },
+      {
+        "command": "corvusDB.column.update",
+        "title": "%command.column.update%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.column.drop",
+        "title": "%command.column.drop%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.template.sql",
+        "title": "%command.template.sql%",
+        "category": "Corvus DB",
+        "icon": "$(symbol-file)"
+      },
+      {
+        "command": "corvusDB.template.table",
+        "title": "%command.template.table%",
+        "category": "Corvus DB",
+        "icon": "$(add)"
+      },
+      {
+        "command": "corvusDB.template.view",
+        "title": "%command.template.view%",
+        "category": "Corvus DB",
+        "icon": "$(add)"
+      },
+      {
+        "command": "corvusDB.template.procedure",
+        "title": "%command.template.procedure%",
+        "category": "Corvus DB",
+        "icon": "$(add)"
+      },
+      {
+        "command": "corvusDB.template.trigger",
+        "title": "%command.template.trigger%",
+        "category": "Corvus DB",
+        "icon": "$(add)"
+      },
+      {
+        "command": "corvusDB.template.function",
+        "title": "%command.template.function%",
+        "category": "Corvus DB",
+        "icon": "$(add)"
+      },
+      {
+        "command": "corvusDB.template.user",
+        "title": "%command.template.user%",
+        "category": "Corvus DB",
+        "icon": "$(add)"
+      },
+      {
+        "command": "corvusDB.delete.user",
+        "title": "%command.delete.user%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.user.grant",
+        "title": "%command.user.grant%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.change.user",
+        "title": "%command.change.user%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.delete.view",
+        "title": "%command.delete.view%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.delete.procedure",
+        "title": "%command.delete.procedure%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.delete.function",
+        "title": "%command.delete.function%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.delete.trigger",
+        "title": "%command.delete.trigger%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.connection.terminal",
+        "title": "%command.connection.terminal%",
+        "icon": "$(terminal)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.redis.connection.status",
+        "title": "%command.redis.connection.status%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.redis.key.del",
+        "title": "%command.redis.key.del%",
+        "icon": "$(trash)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.redis.key.detail",
+        "title": "%command.redis.key.detail%",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.ssh.path.copy",
+        "title": "Copy Path",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.ssh.file.new",
+        "title": "New File",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.ssh.folder.new",
+        "title": "New Folder",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.ssh.host.copy",
+        "title": "Copy Host",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.ssh.forward.port",
+        "title": "Forward Port",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.ssh.socks.port",
+        "title": "Start Socks5 Proxy",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.ssh.folder.open",
+        "title": "Open In Terminal",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.ssh.file.delete",
+        "title": "Delete",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.ssh.file.download",
+        "title": "Download File",
+        "icon": "$(cloud-download)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.ssh.file.upload",
+        "title": "Upload File",
+        "icon": "$(cloud-upload)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.resource.open",
+        "title": "Open",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.resource.actions",
+        "title": "Actions...",
+        "icon": "$(ellipsis)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.tools.open",
+        "title": "%command.tools.open%",
+        "category": "Corvus DB",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "corvusDB.connection.duplicate",
+        "title": "Duplicate Connection…",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.connection.group",
+        "title": "Move to Group…",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.group.rename",
+        "title": "Rename Group…",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.group.remove",
+        "title": "Ungroup",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.favorite",
+        "title": "Add to or Remove from Favorites",
+        "icon": "$(star-empty)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.tree.filter",
+        "title": "Filter…",
+        "icon": "$(filter)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.db.hide",
+        "title": "Hide",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.search",
+        "title": "Search All Tables…",
+        "icon": "$(search)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.table.copy",
+        "title": "Copy Table…",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.file.open",
+        "title": "Open as Database",
+        "icon": "$(database)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.object.show",
+        "title": "Show Source",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.object.drop",
+        "title": "Drop",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.object.template",
+        "title": "New…",
+        "icon": "$(add)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.runRaw",
+        "title": "Run Without Parsing",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.compose.up",
+        "title": "Compose Up",
+        "category": "Docker"
+      },
+      {
+        "command": "corvusDB.compose.down",
+        "title": "Compose Down",
+        "category": "Docker"
+      },
+      {
+        "command": "corvusDB.dump",
+        "title": "Dump to File…",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.restore",
+        "title": "Restore from File…",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.es.create",
+        "title": "Create…",
+        "icon": "$(add)",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.es.delete",
+        "title": "Delete…",
+        "category": "Corvus DB"
+      },
+      {
+        "command": "corvusDB.notebook.new",
+        "title": "New SQL Notebook",
+        "category": "Corvus DB",
+        "icon": "$(notebook)"
+      },
+      {
+        "command": "corvusDB.notebook.database",
+        "title": "Choose Database",
+        "category": "Corvus DB",
+        "icon": "$(database)"
+      },
+      {
+        "command": "corvusDB.files.folder",
+        "title": "Choose Folder for Query Files…",
+        "category": "Corvus DB"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "corvusDB.runQuery",
+        "key": "f9",
+        "when": "editorLangId == sql && !notebookEditorFocused"
+      },
+      {
+        "command": "corvusDB.runQuery",
+        "key": "ctrl+enter",
+        "when": "editorLangId == sql && !notebookEditorFocused"
+      },
+      {
+        "command": "corvusDB.runAllQuery",
+        "key": "ctrl+f9",
+        "when": "editorLangId == sql && !notebookEditorFocused"
+      },
+      {
+        "command": "corvusDB.runAllQuery",
+        "key": "ctrl+shift+enter",
+        "when": "editorLangId == sql && !notebookEditorFocused"
+      },
+      {
+        "command": "corvusDB.runQueryInNewTab",
+        "key": "ctrl+alt+enter",
+        "when": "editorLangId == sql && !notebookEditorFocused"
+      },
+      {
+        "command": "corvusDB.explain",
+        "key": "shift+alt+e",
+        "when": "editorLangId == sql && !notebookEditorFocused"
+      },
+      {
+        "command": "corvusDB.mock.run",
+        "when": "resourceFilename =~ /mock\\.json$/ ",
+        "key": "f9"
+      },
+      {
+        "command": "corvusDB.database.open",
+        "key": "shift+alt+p"
+      },
+      {
+        "command": "corvusDB.db.active",
+        "key": "shift+alt+s"
+      },
+      {
+        "command": "corvusDB.table.open",
+        "key": "shift+alt+t"
+      },
+      {
+        "command": "corvusDB.query.new",
+        "key": "shift+alt+q"
+      },
+      {
+        "command": "corvusDB.diagram.open",
+        "key": "shift+alt+m"
+      },
+      {
+        "command": "corvusDB.results.focus",
+        "key": "shift+alt+g"
+      },
+      {
+        "command": "corvusDB.connections.focus",
+        "key": "shift+alt+b"
+      },
+      {
+        "command": "corvusDB.results.flip",
+        "key": "shift+alt+v"
+      },
+      {
+        "command": "corvusDB.connection.add",
+        "key": "shift+alt+n"
+      },
+      {
+        "command": "corvusDB.history.open",
+        "key": "shift+alt+y"
+      },
+      {
+        "command": "corvusDB.refresh",
+        "key": "f5",
+        "when": "focusedView == corvusDB.connections"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "corvusDB.runQuery",
+          "when": "editorLangId == sql",
+          "group": "navigation@-2"
+        },
+        {
+          "command": "corvusDB.runAllQuery",
+          "when": "editorLangId == sql",
+          "group": "navigation@1"
+        },
+        {
+          "command": "corvusDB.runRaw",
+          "when": "editorLangId == sql",
+          "group": "navigation@1"
+        },
+        {
+          "command": "corvusDB.explain",
+          "when": "editorLangId == sql",
+          "group": "navigation@1"
+        },
+        {
+          "command": "corvusDB.db.active",
+          "when": "editorLangId == sql",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "corvusDB.mock.run",
+          "when": "resourceFilename =~ /mock.json$/ ",
+          "group": "navigation"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "corvusDB.database.open",
+          "when": "view == corvusDB.connections",
+          "group": "navigation@1"
+        },
+        {
+          "command": "corvusDB.connection.add",
+          "when": "view == corvusDB.connections",
+          "group": "navigation@3"
+        },
+        {
+          "command": "corvusDB.refresh",
+          "when": "view == corvusDB.connections",
+          "group": "navigation@2"
+        },
+        {
+          "command": "corvusDB.history.open",
+          "when": "view == corvusDB.connections",
+          "group": "navigation@0"
+        },
+        {
+          "command": "corvusDB.tools.open",
+          "when": "view == corvusDB.connections",
+          "group": "navigation@4"
+        },
+        {
+          "command": "corvusDB.struct.diff",
+          "when": "view == corvusDB.connections",
+          "group": "1_more"
+        },
+        {
+          "command": "corvusDB.connection.config",
+          "when": "view == corvusDB.connections",
+          "group": "1_more"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "corvusDB.refresh",
+          "when": "view == corvusDB.connections && viewItem =~ /^(catalog|mongoCatalog|esConnection|sshConnection|folder|redisConnection|connection|mongoConnection|tableGroup|esIndexGroup|esStreamGroup|viewGroup|systemViewGroup|triggerGroup|procedureGroup|functionGroup|table)$/",
+          "group": "inline@-2"
+        },
+        {
+          "command": "corvusDB.connection.edit",
+          "when": "view == corvusDB.connections && viewItem =~ /^(resourceConnection|connection|mongoConnection|esConnection|redisConnection|ftpConnection|sshConnection)$/",
+          "group": "1_mysql@2"
+        },
+        {
+          "command": "corvusDB.connection.disable",
+          "when": "view == corvusDB.connections && viewItem =~ /^(resourceConnection|connection|mongoConnection|esConnection|redisConnection|ftpConnection)$/",
+          "group": "1_mysql@4"
+        },
+        {
+          "command": "corvusDB.host.copy",
+          "when": "view == corvusDB.connections && viewItem =~ /^(resourceConnection|connection|mongoConnection|esConnection|redisConnection)$/",
+          "group": "1_mysql@6"
+        },
+        {
+          "command": "corvusDB.database.add",
+          "when": "view == corvusDB.connections && viewItem == connection",
+          "group": "2_mysql@0"
+        },
+        {
+          "command": "corvusDB.query.add",
+          "when": "view == corvusDB.connections && viewItem =~ /^(queryGroup|catalog|mongoCatalog|database|esConnection)$/",
+          "group": "2_mysql@0"
+        },
+        {
+          "command": "corvusDB.query.rename",
+          "when": "view == corvusDB.connections && viewItem == query",
+          "group": "2_mysql@1"
+        },
+        {
+          "command": "corvusDB.query.delete",
+          "when": "view == corvusDB.connections && viewItem == query",
+          "group": "2_mysql@2"
+        },
+        {
+          "command": "corvusDB.query.run",
+          "when": "view == corvusDB.connections && viewItem == query",
+          "group": "2_mysql@0"
+        },
+        {
+          "command": "corvusDB.refresh",
+          "when": "view == corvusDB.connections && viewItem =~ /^(esConnection|ftpConnection|ftpFolder)$/",
+          "group": "2_mysql@1"
+        },
+        {
+          "command": "corvusDB.server.info",
+          "when": "view == corvusDB.connections && viewItem == connection",
+          "group": "4_mysql@1"
+        },
+        {
+          "command": "corvusDB.data.import",
+          "when": "view == corvusDB.connections && viewItem == connection",
+          "group": "8_mysql@1"
+        },
+        {
+          "command": "corvusDB.connection.delete",
+          "when": "view == corvusDB.connections && viewItem =~ /^(resourceConnection|connection|mongoConnection|esConnection|redisConnection|ftpConnection|sshConnection)$/",
+          "group": "10mysql@2"
+        },
+        {
+          "command": "corvusDB.database.add",
+          "when": "view == corvusDB.connections && viewItem == connection",
+          "group": "inline@0"
+        },
+        {
+          "command": "corvusDB.connection.terminal",
+          "when": "view == corvusDB.connections && viewItem =~ /^(connection|mongoConnection|catalog|mongoCatalog)$/",
+          "group": "inline@2"
+        },
+        {
+          "command": "corvusDB.query.switch",
+          "when": "view == corvusDB.connections && viewItem =~ /^(connection|mongoConnection|catalog|mongoCatalog|database|esConnection|esIndex|esStream)$/",
+          "group": "inline@5"
+        },
+        {
+          "command": "corvusDB.query.add",
+          "when": "view == corvusDB.connections && viewItem == queryGroup",
+          "group": "inline@0"
+        },
+        {
+          "command": "corvusDB.query.run",
+          "when": "view == corvusDB.connections && viewItem == query",
+          "group": "inline@0"
+        },
+        {
+          "command": "corvusDB.template.user",
+          "when": "view == corvusDB.connections && viewItem == userGroup",
+          "group": "1_mysql@1"
+        },
+        {
+          "command": "corvusDB.refresh",
+          "when": "view == corvusDB.connections && viewItem == userGroup",
+          "group": "1_mysql@2"
+        },
+        {
+          "command": "corvusDB.template.user",
+          "when": "view == corvusDB.connections && viewItem == userGroup",
+          "group": "inline"
+        },
+        {
+          "command": "corvusDB.change.user",
+          "when": "view == corvusDB.connections && viewItem == user",
+          "group": "1_mysql@-1"
+        },
+        {
+          "command": "corvusDB.user.grant",
+          "when": "view == corvusDB.connections && viewItem == user",
+          "group": "1_mysql@0"
+        },
+        {
+          "command": "corvusDB.delete.user",
+          "when": "view == corvusDB.connections && viewItem == user",
+          "group": "1_mysql@2"
+        },
+        {
+          "command": "corvusDB.name.copy",
+          "when": "view == corvusDB.connections && viewItem =~ /^(catalog|mongoCatalog|user|database|esColumn|column|table|view|esIndex|esStream|procedure|function|trigger|mongoTable|redisKey)$/",
+          "group": "-1_mysql@-5"
+        },
+        {
+          "command": "corvusDB.refresh",
+          "when": "view == corvusDB.connections && viewItem == database",
+          "group": "3_mysql@0"
+        },
+        {
+          "command": "corvusDB.db.truncate",
+          "when": "view == corvusDB.connections && viewItem == database",
+          "group": "4_mysql@4"
+        },
+        {
+          "command": "corvusDB.db.drop",
+          "when": "view == corvusDB.connections && viewItem =~ /(database|catalog)/",
+          "group": "4_mysql@5"
+        },
+        {
+          "command": "corvusDB.diagram.open",
+          "when": "view == corvusDB.connections && viewItem =~ /^(database|tableGroup|table)$/",
+          "group": "1_diagram@1"
+        },
+        {
+          "command": "corvusDB.data.export",
+          "when": "view == corvusDB.connections && viewItem == database",
+          "group": "mysql@5"
+        },
+        {
+          "command": "corvusDB.struct.export",
+          "when": "view == corvusDB.connections && viewItem == database",
+          "group": "mysql@6"
+        },
+        {
+          "command": "corvusDB.document.generate",
+          "when": "view == corvusDB.connections && viewItem == database",
+          "group": "mysql@7"
+        },
+        {
+          "command": "corvusDB.data.import",
+          "when": "view == corvusDB.connections && viewItem == database",
+          "group": "mysql@8"
+        },
+        {
+          "command": "corvusDB.table.show",
+          "when": "view == corvusDB.connections && viewItem =~ /^(table|view)$/",
+          "group": "inline@3"
+        },
+        {
+          "command": "corvusDB.table.drop",
+          "when": "view == corvusDB.connections && viewItem == table && false",
+          "group": "inline@1"
+        },
+        {
+          "command": "corvusDB.table.design",
+          "when": "view == corvusDB.connections && viewItem =~ /^(table|view)$/",
+          "group": "inline@4"
+        },
+        {
+          "command": "corvusDB.table.design",
+          "when": "view == corvusDB.connections && viewItem =~ /^(table|view)$/",
+          "group": "1_inline@0"
+        },
+        {
+          "command": "corvusDB.template.sql",
+          "when": "view == corvusDB.connections && viewItem == table",
+          "group": "inline@5"
+        },
+        {
+          "command": "corvusDB.table.source",
+          "when": "view == corvusDB.connections && viewItem =~ /^(table)$/",
+          "group": "1_inline@2"
+        },
+        {
+          "command": "corvusDB.view.source",
+          "when": "view == corvusDB.connections && viewItem =~ /^(view)$/",
+          "group": "1_inline@2"
+        },
+        {
+          "command": "corvusDB.column.add",
+          "when": "view == corvusDB.connections && viewItem == table",
+          "group": "1_inline@6"
+        },
+        {
+          "command": "corvusDB.mock.table",
+          "when": "view == corvusDB.connections && viewItem == table",
+          "group": "1_inline1@1"
+        },
+        {
+          "command": "corvusDB.data.export",
+          "when": "view == corvusDB.connections && viewItem =~ /^(table|view)$/",
+          "group": "1_inline1@2"
+        },
+        {
+          "command": "corvusDB.struct.export",
+          "when": "view == corvusDB.connections && viewItem =~ /^(table|view)$/",
+          "group": "1_inline1@3"
+        },
+        {
+          "command": "corvusDB.table.truncate",
+          "when": "view == corvusDB.connections && viewItem == table",
+          "group": "2_mysql@1"
+        },
+        {
+          "command": "corvusDB.table.drop",
+          "when": "view == corvusDB.connections && viewItem == table",
+          "group": "2_mysql@2"
+        },
+        {
+          "command": "corvusDB.refresh",
+          "when": "view == corvusDB.connections && viewItem == tableGroup",
+          "group": "1_mysql@2"
+        },
+        {
+          "command": "corvusDB.template.table",
+          "when": "view == corvusDB.connections && viewItem == tableGroup",
+          "group": "inline"
+        },
+        {
+          "command": "corvusDB.column.up",
+          "when": "view == corvusDB.connections && viewItem == column",
+          "group": "inline@0"
+        },
+        {
+          "command": "corvusDB.column.down",
+          "when": "view == corvusDB.connections && viewItem == column",
+          "group": "inline@2"
+        },
+        {
+          "command": "corvusDB.column.drop",
+          "when": "view == corvusDB.connections && viewItem == column",
+          "group": "3_mysql@1"
+        },
+        {
+          "command": "corvusDB.refresh",
+          "when": "view == corvusDB.connections && viewItem == viewGroup",
+          "group": "1_mysql@2"
+        },
+        {
+          "command": "corvusDB.template.view",
+          "when": "view == corvusDB.connections && viewItem == viewGroup",
+          "group": "inline"
+        },
+        {
+          "command": "corvusDB.delete.view",
+          "when": "view == corvusDB.connections && viewItem == view",
+          "group": "1_mysql@1"
+        },
+        {
+          "command": "corvusDB.refresh",
+          "when": "view == corvusDB.connections && viewItem == procedureGroup",
+          "group": "1_mysql@2"
+        },
+        {
+          "command": "corvusDB.template.procedure",
+          "when": "view == corvusDB.connections && viewItem == procedureGroup",
+          "group": "inline"
+        },
+        {
+          "command": "corvusDB.delete.procedure",
+          "when": "view == corvusDB.connections && viewItem == procedure",
+          "group": "2_mysql@1"
+        },
+        {
+          "command": "corvusDB.refresh",
+          "when": "view == corvusDB.connections && viewItem == functionGroup",
+          "group": "1_mysql@2"
+        },
+        {
+          "command": "corvusDB.template.function",
+          "when": "view == corvusDB.connections && viewItem == functionGroup",
+          "group": "inline"
+        },
+        {
+          "command": "corvusDB.delete.function",
+          "when": "view == corvusDB.connections && viewItem == function",
+          "group": "1_mysql@1"
+        },
+        {
+          "command": "corvusDB.refresh",
+          "when": "view == corvusDB.connections && viewItem == triggerGroup",
+          "group": "1_mysql@2"
+        },
+        {
+          "command": "corvusDB.template.trigger",
+          "when": "view == corvusDB.connections && viewItem == triggerGroup",
+          "group": "inline"
+        },
+        {
+          "command": "corvusDB.delete.trigger",
+          "when": "view == corvusDB.connections && viewItem == trigger",
+          "group": "1_mysql@1"
+        },
+        {
+          "command": "corvusDB.connection.terminal",
+          "when": "view == corvusDB.connections && viewItem == redisConnection",
+          "group": "inline@1"
+        },
+        {
+          "command": "corvusDB.redis.connection.status",
+          "when": "view == corvusDB.connections && viewItem == redisConnection",
+          "group": "connection"
+        },
+        {
+          "command": "corvusDB.redis.key.del",
+          "when": "view == corvusDB.connections && viewItem =~ /^(redisKey|redisFolder)$/",
+          "group": "inline"
+        },
+        {
+          "command": "corvusDB.connection.delete",
+          "when": "view == corvusDB.connections && viewItem =~ /(sshConnection|ftpConnection)/",
+          "group": "inline@0"
+        },
+        {
+          "command": "corvusDB.connection.terminal",
+          "when": "view == corvusDB.connections && viewItem == sshConnection",
+          "group": "inline@1"
+        },
+        {
+          "command": "corvusDB.ssh.host.copy",
+          "when": "view == corvusDB.connections && viewItem =~ /(sshConnection|ftpConnection)/",
+          "group": "0_connection@-2"
+        },
+        {
+          "command": "corvusDB.ssh.forward.port",
+          "when": "view == corvusDB.connections && viewItem == sshConnection",
+          "group": "1_nosql@0"
+        },
+        {
+          "command": "corvusDB.ssh.socks.port",
+          "when": "view == corvusDB.connections && viewItem == sshConnection",
+          "group": "1_nosql@1"
+        },
+        {
+          "command": "corvusDB.ssh.file.new",
+          "when": "view == corvusDB.connections && viewItem =~ /(sshConnection|ftpConnection)/",
+          "group": "2_connection@2"
+        },
+        {
+          "command": "corvusDB.ssh.folder.new",
+          "when": "view == corvusDB.connections && viewItem =~ /(sshConnection|ftpConnection)/",
+          "group": "2_connection@4"
+        },
+        {
+          "command": "corvusDB.ssh.path.copy",
+          "when": "view == corvusDB.connections && viewItem =~ /(folder|file|link)/",
+          "group": "ssh@1"
+        },
+        {
+          "command": "corvusDB.ssh.folder.open",
+          "when": "view == corvusDB.connections && viewItem == folder",
+          "group": "ssh@2"
+        },
+        {
+          "command": "corvusDB.ssh.file.new",
+          "when": "view == corvusDB.connections && viewItem =~ /(folder|ftpFolder)/",
+          "group": "folder@0"
+        },
+        {
+          "command": "corvusDB.ssh.folder.new",
+          "when": "view == corvusDB.connections && viewItem =~ /(folder|ftpFolder)/",
+          "group": "folder@1"
+        },
+        {
+          "command": "corvusDB.ssh.file.upload",
+          "when": "view == corvusDB.connections && viewItem =~ /(folder|ftpFolder)/",
+          "group": "inline@-2"
+        },
+        {
+          "command": "corvusDB.ssh.file.delete",
+          "when": "view == corvusDB.connections && viewItem =~ /^(folder|ftpFolder|file|ftpFile|redisFolder)$/",
+          "group": "folder@4"
+        },
+        {
+          "command": "corvusDB.ssh.file.download",
+          "when": "view == corvusDB.connections && viewItem =~ /(folder|file|ftpFile)/",
+          "group": "file@1"
+        },
+        {
+          "command": "corvusDB.ssh.file.download",
+          "when": "view == corvusDB.connections && viewItem =~ /(file|ftpFile)/",
+          "group": "inline@1"
+        },
+        {
+          "command": "corvusDB.resource.actions",
+          "when": "view == corvusDB.connections && viewItem =~ /^resource(Connection)?$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "corvusDB.resource.actions",
+          "when": "view == corvusDB.connections && viewItem =~ /^resource(Connection)?$/",
+          "group": "0_resource@1"
+        },
+        {
+          "command": "corvusDB.refresh",
+          "when": "view == corvusDB.connections && viewItem =~ /^resource(Connection)?$/",
+          "group": "inline@2"
+        },
+        {
+          "command": "corvusDB.column.update",
+          "when": "view == corvusDB.connections && viewItem == column",
+          "group": "3_mysql@0"
+        },
+        {
+          "command": "corvusDB.connection.duplicate",
+          "when": "view == corvusDB.connections && viewItem =~ /^(resourceConnection|connection|mongoConnection|esConnection|redisConnection|ftpConnection|sshConnection)$/",
+          "group": "1_mysql@3"
+        },
+        {
+          "command": "corvusDB.connection.group",
+          "when": "view == corvusDB.connections && viewItem =~ /^(resourceConnection|connection|mongoConnection|esConnection|redisConnection|ftpConnection|sshConnection)$/",
+          "group": "1_mysql@5"
+        },
+        {
+          "command": "corvusDB.favorite",
+          "when": "view == corvusDB.connections && viewItem =~ /^(resourceConnection|connection|mongoConnection|esConnection|redisConnection|ftpConnection|sshConnection|catalog|mongoCatalog|database|table|view|mongoTable)$/",
+          "group": "0_favorite@1"
+        },
+        {
+          "command": "corvusDB.connection.add",
+          "when": "view == corvusDB.connections && viewItem =~ /^(connectionGroup)$/",
+          "group": "inline@0"
+        },
+        {
+          "command": "corvusDB.connection.add",
+          "when": "view == corvusDB.connections && viewItem =~ /^(connectionGroup)$/",
+          "group": "1_group@0"
+        },
+        {
+          "command": "corvusDB.group.rename",
+          "when": "view == corvusDB.connections && viewItem =~ /^(connectionGroup)$/",
+          "group": "1_group@1"
+        },
+        {
+          "command": "corvusDB.group.remove",
+          "when": "view == corvusDB.connections && viewItem =~ /^(connectionGroup)$/",
+          "group": "1_group@2"
+        },
+        {
+          "command": "corvusDB.tree.filter",
+          "when": "view == corvusDB.connections && viewItem =~ /^(tableGroup|viewGroup|procedureGroup|functionGroup|triggerGroup|eventGroup|sequenceGroup)$/",
+          "group": "inline@-3"
+        },
+        {
+          "command": "corvusDB.tree.filter",
+          "when": "view == corvusDB.connections && viewItem =~ /^(tableGroup|viewGroup|procedureGroup|functionGroup|triggerGroup|eventGroup|sequenceGroup|catalog|mongoCatalog)$/",
+          "group": "1_filter@1"
+        },
+        {
+          "command": "corvusDB.db.hide",
+          "when": "view == corvusDB.connections && viewItem =~ /^(catalog|mongoCatalog|database)$/",
+          "group": "4_mysql@3"
+        },
+        {
+          "command": "corvusDB.search",
+          "when": "view == corvusDB.connections && viewItem =~ /^(connection|catalog|database)$/",
+          "group": "1_filter@0"
+        },
+        {
+          "command": "corvusDB.table.copy",
+          "when": "view == corvusDB.connections && viewItem =~ /^(table)$/",
+          "group": "1_inline@7"
+        },
+        {
+          "command": "corvusDB.object.show",
+          "when": "view == corvusDB.connections && viewItem =~ /^(event|sequence)$/",
+          "group": "1_object@0"
+        },
+        {
+          "command": "corvusDB.object.drop",
+          "when": "view == corvusDB.connections && viewItem =~ /^(event|sequence)$/",
+          "group": "1_object@1"
+        },
+        {
+          "command": "corvusDB.object.template",
+          "when": "view == corvusDB.connections && viewItem =~ /^(eventGroup|sequenceGroup)$/",
+          "group": "inline@0"
+        },
+        {
+          "command": "corvusDB.refresh",
+          "when": "view == corvusDB.connections && viewItem =~ /^(eventGroup|sequenceGroup)$/",
+          "group": "1_mysql@2"
+        },
+        {
+          "command": "corvusDB.name.copy",
+          "when": "view == corvusDB.connections && viewItem =~ /^(event|sequence)$/",
+          "group": "-1_mysql@-5"
+        },
+        {
+          "command": "corvusDB.dump",
+          "when": "view == corvusDB.connections && viewItem =~ /^(esIndex|esStream|mongoTable|mongoCatalog|redisConnection|redisFolder)$/",
+          "group": "9_backup@1"
+        },
+        {
+          "command": "corvusDB.restore",
+          "when": "view == corvusDB.connections && viewItem =~ /^(esConnection|esIndexGroup|esStreamGroup|mongoConnection|mongoCatalog|redisConnection)$/",
+          "group": "9_backup@2"
+        },
+        {
+          "command": "corvusDB.es.create",
+          "when": "view == corvusDB.connections && viewItem =~ /^(esIndexGroup|esStreamGroup)$/",
+          "group": "inline@0"
+        },
+        {
+          "command": "corvusDB.es.delete",
+          "when": "view == corvusDB.connections && viewItem =~ /^(esIndex|esStream)$/",
+          "group": "9_delete@1"
+        },
+        {
+          "command": "corvusDB.template.table",
+          "when": "view == corvusDB.connections && viewItem =~ /^(esIndexGroup)$/",
+          "group": "1_mysql@3"
+        },
+        {
+          "command": "corvusDB.server.info",
+          "when": "view == corvusDB.connections && viewItem =~ /^(mongoConnection)$/",
+          "group": "4_mysql@1"
+        },
+        {
+          "command": "corvusDB.notebook.new",
+          "when": "view == corvusDB.connections && viewItem =~ /^(database|mongoCatalog|esConnection)$/",
+          "group": "2_mysql@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "corvusDB.change.user",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.column.add",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.column.down",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.column.drop",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.column.up",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.connection.delete",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.connection.disable",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.connection.edit",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.connection.terminal",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.data.export",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.data.import",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.database.add",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.db.drop",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.db.truncate",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.delete.function",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.delete.procedure",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.delete.trigger",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.delete.user",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.delete.view",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.document.generate",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.host.copy",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.mock.table",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.name.copy",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.query.delete",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.query.rename",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.query.run",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.query.switch",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.redis.connection.status",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.redis.key.del",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.redis.key.detail",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.resource.actions",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.resource.open",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.server.info",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.ssh.file.delete",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.ssh.file.download",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.ssh.file.new",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.ssh.file.upload",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.ssh.folder.new",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.ssh.folder.open",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.ssh.forward.port",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.ssh.host.copy",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.ssh.path.copy",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.ssh.socks.port",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.struct.export",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.table.design",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.table.drop",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.table.show",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.table.source",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.table.truncate",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.template.function",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.template.procedure",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.template.sql",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.template.table",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.template.trigger",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.template.user",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.template.view",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.user.grant",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.view.source",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.column.update",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.connection.duplicate",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.connection.group",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.group.rename",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.group.remove",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.favorite",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.tree.filter",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.db.hide",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.table.copy",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.file.open",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.object.show",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.object.drop",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.object.template",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.compose.up",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.compose.down",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.dump",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.restore",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.es.create",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.es.delete",
+          "when": "false"
+        },
+        {
+          "command": "corvusDB.notebook.database",
+          "when": "notebookType == corvusDB-notebook"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "corvusDB.file.open",
+          "when": "resourceExtname =~ /^\\.(sqlite3?|db3?|s3db|duckdb|ddb|parquet)$/",
+          "group": "navigation@30"
+        },
+        {
+          "command": "corvusDB.compose.up",
+          "when": "resourceFilename =~ /^(docker-)?compose([.-].+)?\\.ya?ml$/",
+          "group": "navigation@31"
+        },
+        {
+          "command": "corvusDB.compose.down",
+          "when": "resourceFilename =~ /^(docker-)?compose([.-].+)?\\.ya?ml$/",
+          "group": "navigation@31"
+        }
+      ],
+      "notebook/toolbar": [
+        {
+          "command": "corvusDB.notebook.database",
+          "when": "notebookType == corvusDB-notebook",
+          "group": "navigation@1"
+        }
+      ],
+      "file/newFile": [
+        {
+          "command": "corvusDB.notebook.new",
+          "group": "notebook"
+        }
+      ]
+    },
+    "configuration": [
+      {
+        "title": "SQL editor",
+        "properties": {
+          "corvusDB.highlightSQLBlock": {
+            "type": "boolean",
+            "default": false,
+            "description": "Highlight SQL Code block."
+          },
+          "corvusDB.disableSqlCodeLen": {
+            "type": "boolean",
+            "default": false,
+            "description": "Hide the Run and Analyze buttons above each query."
+          },
+          "corvusDB.confirmUnsafeQuery": {
+            "type": "boolean",
+            "default": true,
+            "description": "Ask before running an UPDATE or DELETE without a WHERE."
+          },
+          "corvusDB.limitSelects": {
+            "type": "boolean",
+            "default": true,
+            "description": "Read a SELECT without a limit page by page, instead of loading every row."
+          },
+          "corvusDB.checkNames": {
+            "type": "boolean",
+            "default": true,
+            "description": "Underline tables and columns that do not exist, while the connection is open."
+          },
+          "corvusDB.filesFolder": {
+            "type": "string",
+            "default": "",
+            "scope": "machine",
+            "description": "Folder for new query files and notebooks. When it is empty, or not there, you are asked for it before a file is created."
+          }
+        }
+      },
+      {
+        "title": "Connections view",
+        "properties": {
+          "corvusDB.preferConnectionName": {
+            "type": "boolean",
+            "default": true,
+            "description": "%config.preferConnectionName%"
+          },
+          "corvusDB.showQuery": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show the query files of a database in the tree."
+          },
+          "corvusDB.showView": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show view on tree view."
+          },
+          "corvusDB.showProcedure": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show procedure on tree view."
+          },
+          "corvusDB.showFunction": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show function on tree view."
+          },
+          "corvusDB.showTrigger": {
+            "type": "boolean",
+            "default": false,
+            "description": "Show trigger on tree view."
+          },
+          "corvusDB.showSequence": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show sequences in the tree."
+          },
+          "corvusDB.showEvent": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show events in the tree, on MySQL and MariaDB."
+          },
+          "corvusDB.showUser": {
+            "type": "boolean",
+            "default": false,
+            "description": "Show user on tree view."
+          }
+        }
+      },
+      {
+        "title": "Results",
+        "properties": {
+          "corvusDB.defaultSelectLimit": {
+            "type": "integer",
+            "default": 100,
+            "description": "%config.defaultSelectLimit%"
+          },
+          "corvusDB.countRows": {
+            "type": "boolean",
+            "default": true,
+            "description": "Count all rows of a query, to show how many pages there are."
+          },
+          "corvusDB.searchRowLimit": {
+            "type": "integer",
+            "default": 100000,
+            "minimum": 1,
+            "description": "How many rows of each table Search All Tables looks at."
+          },
+          "corvusDB.restoreTabs": {
+            "type": "boolean",
+            "default": true,
+            "description": "Bring the result tabs back after a restart. Their queries run again only when you ask."
+          },
+          "corvusDB.result.sqlBox": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show the box with the query."
+          },
+          "corvusDB.result.rowHeight": {
+            "type": "integer",
+            "default": 26,
+            "minimum": 18,
+            "maximum": 80,
+            "description": "Height of a row, in pixels."
+          },
+          "corvusDB.result.maxColumnWidth": {
+            "type": "integer",
+            "default": 340,
+            "minimum": 80,
+            "maximum": 2000,
+            "description": "How wide a column may get by itself, in pixels."
+          },
+          "corvusDB.result.align": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "left",
+              "center",
+              "right"
+            ],
+            "default": "auto",
+            "description": "Alignment of the values. Auto puts numbers to the right."
+          },
+          "corvusDB.result.borders": {
+            "type": "string",
+            "enum": [
+              "all",
+              "horizontal",
+              "vertical",
+              "none"
+            ],
+            "default": "all",
+            "description": "Lines between the cells."
+          },
+          "corvusDB.result.striped": {
+            "type": "boolean",
+            "default": true,
+            "description": "Shade every other row."
+          },
+          "corvusDB.result.rowNumbers": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show row numbers."
+          },
+          "corvusDB.result.types": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show the type of a column in its header."
+          },
+          "corvusDB.result.comments": {
+            "type": "boolean",
+            "default": false,
+            "description": "Show the comment of a column in its header."
+          },
+          "corvusDB.aiTools": {
+            "type": "string",
+            "enum": [
+              "off",
+              "read",
+              "change"
+            ],
+            "enumDescriptions": [
+              "AI models get nothing.",
+              "They can list databases and tables, and run queries that read.",
+              "They can also change something. Each change is shown first, and read-only connections stay read-only."
+            ],
+            "default": "read",
+            "description": "What the AI chat of VS Code can do with your connections."
+          },
+          "corvusDB.idleTimeout": {
+            "type": "integer",
+            "default": 30,
+            "minimum": 0,
+            "description": "After how many minutes without a query a connection to a database server is closed. The next query opens it again, without temporary tables and session settings of before. An open transaction keeps its connection. 0 never closes."
+          },
+          "corvusDB.format.uppercase": {
+            "type": "boolean",
+            "default": false,
+            "description": "Write keywords in capitals when a query is formatted."
+          }
+        }
+      }
+    ],
+    "viewsWelcome": [
+      {
+        "view": "corvusDB.connections",
+        "contents": "Connect to a database, cache, queue, file server or host.\n[Add connection](command:corvusDB.connection.add)"
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "corvusDB_list_databases",
+        "toolReferenceName": "dbDatabases",
+        "displayName": "List Databases",
+        "userDescription": "Your connections and their databases",
+        "modelDescription": "Lists the user's saved SQL database connections: name, kind of server, environment, and whether only reading is allowed. With a connection it lists the databases of that connection. Start here to find the names that the other database tools need.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(database)",
+        "when": "config.corvusDB.aiTools != off",
+        "tags": [
+          "database",
+          "sql"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "connection": {
+              "type": "string",
+              "description": "Name of the connection, as corvusDB_list_databases gives it."
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "corvusDB_list_tables",
+        "toolReferenceName": "dbTables",
+        "displayName": "List Tables",
+        "userDescription": "Tables of a database, and columns of a table",
+        "modelDescription": "Lists the tables and views of a database. With a table it lists the columns of that table with their type, key, default and comment. Look at the columns before you write a query.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(table)",
+        "when": "config.corvusDB.aiTools != off",
+        "tags": [
+          "database",
+          "sql"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "connection": {
+              "type": "string",
+              "description": "Name of the connection, as corvusDB_list_databases gives it."
+            },
+            "database": {
+              "type": "string",
+              "description": "Name of the database. Leave it out when the connection is a single database."
+            },
+            "schema": {
+              "type": "string",
+              "description": "Name of the schema, for servers whose databases have schemas, such as PostgreSQL and SQL Server. Default: public or dbo."
+            },
+            "table": {
+              "type": "string",
+              "description": "Lists the columns of this table instead."
+            }
+          },
+          "required": [
+            "connection"
+          ]
+        }
+      },
+      {
+        "name": "corvusDB_run_query",
+        "toolReferenceName": "dbQuery",
+        "displayName": "Run Query",
+        "userDescription": "Runs one SQL statement, by default only one that reads",
+        "modelDescription": "Runs one SQL statement on a database of the user and returns its rows as JSON. Write it in the SQL dialect of the server. Statements that change something are refused unless the user allowed them in the settings, and the user is asked each time. Each call is a session of its own, so transactions and temporary tables do not carry over.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(play)",
+        "when": "config.corvusDB.aiTools != off",
+        "tags": [
+          "database",
+          "sql"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "connection": {
+              "type": "string",
+              "description": "Name of the connection, as corvusDB_list_databases gives it."
+            },
+            "database": {
+              "type": "string",
+              "description": "Name of the database. Leave it out when the connection is a single database."
+            },
+            "schema": {
+              "type": "string",
+              "description": "Name of the schema, for servers whose databases have schemas, such as PostgreSQL and SQL Server. Default: public or dbo."
+            },
+            "sql": {
+              "type": "string",
+              "description": "A single SQL statement."
+            },
+            "maxRows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 100,
+              "description": "How many rows to return at most."
+            }
+          },
+          "required": [
+            "connection",
+            "sql"
+          ]
+        }
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "corvusDB"
+      }
+    ],
+    "notebooks": [
+      {
+        "type": "corvusDB-notebook",
+        "displayName": "SQL Notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.sqlnb"
+          }
+        ]
+      }
+    ],
+    "configurationDefaults": {
+      "[sql]": {
+        "editor.codeLens": true
+      }
+    }
+  },
+  "scripts": {
+    "build": "rolldown -c && vite build",
+    "dev": "rolldown -c --watch & vite build --watch",
+    "typecheck": "tsc -p . && tsc -p src/webview",
+    "lint": "oxlint",
+    "test": "bun run test:unit && bun run test:vscode",
+    "test:unit": "bun run build && node test/run.mjs unit",
+    "test:db": "bun run build && node test/run.mjs db",
+    "test:vscode": "bun run build && node test/vscode/run.mjs",
+    "package": "vsce package --no-dependencies",
+    "vscode:prepublish": "bun run build"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-sql": "^6.10.0",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
+    "@lezer/highlight": "^1.2.5",
+    "@reduxjs/toolkit": "^2.16.0",
+    "@tanstack/react-virtual": "^3.15.4",
+    "@types/ioredis": "^4.22.0",
+    "@types/lodash": "^4.17.0",
+    "@types/mockjs": "^1.0.10",
+    "@types/mongodb": "^3.6.3",
+    "@types/node": "^20.0.0",
+    "@types/pg": "^8.11.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.0.0",
+    "@types/ssh2": "^1.15.0",
+    "@types/vscode": "1.90.0",
+    "@types/ws": "^8.5.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vscode/codicons": "^0.0.45",
+    "@vscode/test-electron": "^2.4.0",
+    "@vscode/vsce": "^4.1.1",
+    "@xterm/addon-fit": "*",
+    "@xterm/addon-search": "*",
+    "@xterm/addon-web-links": "*",
+    "@xterm/xterm": "^6.0.0",
+    "codemirror": "^6.0.2",
+    "jsqr": "^1.4.0",
+    "oxlint": "^1.99.0",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-redux": "^9.3.2",
+    "rolldown": "^1.5.1",
+    "simple-icons": "*",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "dependencies": {
+    "@aws-sdk/client-athena": "^3.1195.0",
+    "@aws-sdk/client-s3": "^3.1195.0",
+    "@aws-sdk/credential-providers": "^3.1195.0",
+    "@aws-sdk/s3-request-presigner": "^3.1197.0",
+    "@exasol/exasol-driver-ts": "^0.3.0",
+    "axios": "^0.21.1",
+    "bson": "^1.1.6",
+    "cassandra-driver": "^4.10.0",
+    "command-exists": "^1.2.9",
+    "comment-json": "^3.0.3",
+    "date-format": "^3.0.0",
+    "deepmerge": "4",
+    "gaussdb-node": "^0.2.2",
+    "hyparquet": "^1.35.3",
+    "hyparquet-compressors": "^1.1.5",
+    "hyparquet-writer": "^0.18.12",
+    "iconv-lite": "^0.7.3",
+    "ioredis": "^4.23.0",
+    "kafkajs": "^2.2.4",
+    "lodash": "^4.17.20",
+    "mockjs": "^1.1.0",
+    "mongodb": "^3.6.9",
+    "mysql2": "^3.11.0",
+    "neo4j-driver": "^6.3.2",
+    "node-xlsx": "^0.24.0",
+    "node-zookeeper-client": "^1.2.1",
+    "officegen": "0.6",
+    "oracledb": "^26.1.0",
+    "pg": "^8.13.0",
+    "pretty-bytes": "5",
+    "routington": "^1.0.3",
+    "sqlstring": "^2.3.2",
+    "ssh2": "^1.16.0",
+    "tedious": "^18.6.1",
+    "webdav": "^5.12.0",
+    "ws": "^8.18.1"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,14 @@
+.key-name { flex: 1; min-width: 200px; }
+.ttl .input { width: 90px; }
+.key-value { min-height: 300px; height: calc(100vh - 170px); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 0; }
+.tiles div { padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; }
+.tiles dt { color: var(--muted); }
+.tiles dd { margin: 0; font-size: 1.4em; font-weight: 600; }
+.redis-terminal { min-height: 100%; padding: 12px 16px; font-family: var(--mono); }
+.redis-terminal pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.redis-terminal .command { color: var(--vscode-terminal-ansiBlue); margin-top: 6px; }
+.redis-terminal .command::before { content: "> "; }
+.redis-terminal .error { color: var(--vscode-errorForeground); }
+.redis-terminal form { display: flex; gap: 8px; margin-top: 6px; }
+.redis-terminal input { flex: 1; padding: 0; border: 0; outline: none; font: inherit; color: inherit; background: none; }

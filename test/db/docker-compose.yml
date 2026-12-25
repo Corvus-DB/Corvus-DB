@@ -1,0 +1,183 @@
+# docker-compose -f test/db/docker-compose.yml up -d --wait && bun run test:db
+# The servers below "profiles" take a lot of memory together, start one group at a time:
+#   docker-compose -f test/db/docker-compose.yml --profile sql up -d --wait && node test/run.mjs db engines
+# Suites skip the servers that are not running.
+name: corvusdb-test
+services:
+  mysql:
+    image: mysql:8.4
+    environment: { MYSQL_ROOT_PASSWORD: Passw0rd!, MYSQL_DATABASE: shop }
+    ports: ["127.0.0.1:33306:3306"]
+    healthcheck: { test: ["CMD", "mysqladmin", "ping", "-h127.0.0.1", "-uroot", "-pPassw0rd!"], interval: 2s, retries: 60 }
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_PASSWORD: Passw0rd! }
+    ports: ["127.0.0.1:35432:5432"]
+    healthcheck: { test: ["CMD", "pg_isready", "-h127.0.0.1", "-Upostgres"], interval: 2s, retries: 60 }
+  mssql:
+    image: mcr.microsoft.com/azure-sql-edge:latest
+    environment: { ACCEPT_EULA: "Y", MSSQL_SA_PASSWORD: Passw0rd! }
+    ports: ["127.0.0.1:31433:1433"]
+  mongo:
+    image: mongo:8
+    ports: ["127.0.0.1:37017:27017"]
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:36379:6379"]
+  elasticsearch:
+    image: elasticsearch:8.15.3
+    environment: { discovery.type: single-node, xpack.security.enabled: "false", ES_JAVA_OPTS: "-Xms512m -Xmx512m" }
+    ports: ["127.0.0.1:39200:9200"]
+    healthcheck: { test: ["CMD", "curl", "-sf", "http://127.0.0.1:9200/_cluster/health"], interval: 2s, retries: 60 }
+  ftp:
+    image: delfer/alpine-ftp-server
+    environment: { USERS: "bob|Passw0rd!", ADDRESS: 127.0.0.1, MIN_PORT: 32100, MAX_PORT: 32105 }
+    ports: ["127.0.0.1:32021:21", "127.0.0.1:32100-32105:32100-32105"]
+  ssh:
+    image: lscr.io/linuxserver/openssh-server
+    environment: { USER_NAME: bob, USER_PASSWORD: Passw0rd!, PASSWORD_ACCESS: "true", DOCKER_MODS: linuxserver/mods:openssh-server-ssh-tunnel }
+    configs: [{ source: ssh, target: /custom-cont-init.d/penalties.sh, mode: 0755 }]
+    ports: ["127.0.0.1:32022:2222"]
+
+  mariadb:
+    profiles: [sql]
+    image: mariadb:11
+    environment: { MARIADB_ROOT_PASSWORD: Passw0rd!, MARIADB_DATABASE: shop }
+    ports: ["127.0.0.1:33307:3306"]
+    healthcheck: { test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"], interval: 2s, retries: 60 }
+  doris:
+    profiles: [doris]
+    image: apache/doris:doris-all-in-one-2.1.0
+    ports: ["127.0.0.1:39030:9030"]
+  tidb:
+    profiles: [sql]
+    image: pingcap/tidb:v8.5.0
+    ports: ["127.0.0.1:34000:4000"]
+  cockroach:
+    profiles: [sql]
+    image: cockroachdb/cockroach:latest-v24.3
+    command: start-single-node --insecure --store=type=mem,size=700MiB
+    ports: ["127.0.0.1:36257:26257"]
+  clickhouse:
+    profiles: [sql]
+    image: clickhouse/clickhouse-server:24-alpine
+    environment: { CLICKHOUSE_USER: bob, CLICKHOUSE_PASSWORD: Passw0rd!, CLICKHOUSE_DB: shop }
+    ports: ["127.0.0.1:38123:8123"]
+  tdengine:
+    profiles: [sql]
+    image: tdengine/tdengine:latest
+    ports: ["127.0.0.1:36041:6041"]
+  libsql:
+    profiles: [sql]
+    image: ghcr.io/tursodatabase/libsql-server:latest
+    ports: ["127.0.0.1:38082:8080"]
+
+  trino:
+    profiles: [trino]
+    image: trinodb/trino:latest
+    mem_limit: 2g
+    ports: ["127.0.0.1:38080:8080"]
+    healthcheck: { test: ["CMD", "/usr/lib/trino/bin/health-check"], interval: 3s, retries: 60 }
+  presto:
+    profiles: [presto]
+    image: prestodb/presto:latest
+    mem_limit: 2g
+    ports: ["127.0.0.1:38081:8080"]
+  oracle:
+    profiles: [oracle]
+    image: gvenzl/oracle-free:23-slim-faststart
+    environment: { ORACLE_PASSWORD: Passw0rd1, APP_USER: shop, APP_USER_PASSWORD: Passw0rd1 }
+    ports: ["127.0.0.1:31521:1521"]
+    healthcheck: { test: ["CMD", "healthcheck.sh"], interval: 5s, retries: 60 }
+  cassandra:
+    profiles: [nosql]
+    image: cassandra:5
+    environment: { MAX_HEAP_SIZE: 512M, HEAP_NEWSIZE: 100M }
+    ports: ["127.0.0.1:39042:9042"]
+    healthcheck: { test: ["CMD", "cqlsh", "-e", "select key from system.local"], interval: 5s, retries: 60 }
+  neo4j:
+    profiles: [nosql]
+    image: neo4j:5
+    environment: { NEO4J_AUTH: neo4j/Passw0rd!, NEO4J_server_memory_heap_max__size: 512m, NEO4J_server_memory_pagecache_size: 64m }
+    ports: ["127.0.0.1:37687:7687"]
+  gauss:
+    profiles: [gauss]
+    image: opengauss/opengauss-server:latest
+    privileged: true
+    environment: { GS_PASSWORD: Passw0rd@123 }
+    ports: ["127.0.0.1:38000:5432"]
+  hive:
+    profiles: [hive]
+    image: apache/hive:4.0.1
+    environment: { SERVICE_NAME: hiveserver2, SERVICE_OPTS: -Xmx1g }
+    ports: ["127.0.0.1:30000:10000"]
+  # an emulator, BigQuery itself is only tested against the stand-in of cloud.test.ts
+  bigquery:
+    profiles: [bigquery]
+    image: ghcr.io/goccy/bigquery-emulator:latest
+    command: --project=test --dataset=shop
+    ports: ["127.0.0.1:39050:9050"]
+
+  etcd:
+    profiles: [resources]
+    image: quay.io/coreos/etcd:v3.5.17
+    command: etcd --listen-client-urls http://0.0.0.0:2379 --advertise-client-urls http://127.0.0.1:32379
+    ports: ["127.0.0.1:32379:2379"]
+  zookeeper:
+    profiles: [resources]
+    image: zookeeper:3.9
+    environment: { JVMFLAGS: -Xmx256m }
+    ports: ["127.0.0.1:32181:2181"]
+  kafka:
+    profiles: [resources]
+    image: apache/kafka:3.9.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:39092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:39092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: -Xmx512m
+    ports: ["127.0.0.1:39092:39092"]
+  rabbitmq:
+    profiles: [resources]
+    image: rabbitmq:4-management-alpine
+    environment: { RABBITMQ_DEFAULT_USER: bob, RABBITMQ_DEFAULT_PASS: Passw0rd! }
+    ports: ["127.0.0.1:35673:15672"]
+    healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_listener", "15672"], interval: 5s, retries: 40 }
+  loki:
+    profiles: [resources]
+    image: grafana/loki:3.3.0
+    ports: ["127.0.0.1:33100:3100"]
+  s3:
+    profiles: [resources]
+    image: ghcr.io/versity/versitygw:latest
+    command: posix /data
+    environment: { ROOT_ACCESS_KEY: bob, ROOT_SECRET_KEY: Passw0rd! }
+    tmpfs: [/data]
+    ports: ["127.0.0.1:37070:7070"]
+  webdav:
+    profiles: [resources]
+    image: hacdias/webdav:latest
+    command: -c /config.yml
+    configs: [{ source: webdav, target: /config.yml }]
+    tmpfs: ["/data:mode=777"]
+    ports: ["127.0.0.1:36065:6065"]
+
+configs:
+  # the suite logs in with a wrong password on purpose, sshd would lock us out for a while
+  ssh:
+    content: |
+      #!/bin/sh
+      echo "PerSourcePenalties no" >> /config/sshd/sshd_config
+  webdav:
+    content: |
+      address: 0.0.0.0
+      port: 6065
+      directory: /data
+      permissions: CRUD
+      users: [{ username: bob, password: "{bcrypt}$$2y$$10$$Y9C7pauU5f3AyB4RF6Oa6ObSKWS3LkBqV9IchyQB5pWHb/nxi8t/O" }]

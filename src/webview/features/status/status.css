@@ -1,0 +1,17 @@
+/* Categorical colors in a fixed order, checked for color blindness on light and dark surfaces. */
+body { --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; }
+body.vscode-dark, body.vscode-high-contrast:not(.vscode-high-contrast-light) { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.chart { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px; }
+.chart figcaption { display: flex; justify-content: space-between; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0 10px; padding: 0; list-style: none; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 2px; }
+.legend strong { color: var(--vscode-foreground); font-variant-numeric: tabular-nums; }
+.plot { position: relative; height: 150px; padding-left: 0; }
+.plot svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.plot polyline { fill: none; stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.grid-line, .crosshair { stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.crosshair { stroke: var(--muted); }
+.scale { position: absolute; left: 0; z-index: 1; font-size: 10px; line-height: 14px; color: var(--muted); pointer-events: none; }
+.page .table td { overflow-wrap: break-word; }

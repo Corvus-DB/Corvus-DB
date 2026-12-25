@@ -1,0 +1,12 @@
+**
+!out/host/**/*.js
+!out/webview/**
+!resources/**
+!syntaxes/**
+!sqlite/**
+!package.json
+!package.nls*.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!out/ThirdPartyNotices.txt

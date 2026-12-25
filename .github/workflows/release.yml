@@ -1,0 +1,65 @@
+# Only a tag that is a version, such as v1.0.0, makes a release. Other tags and pushes do not start this.
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag, package.json and the changelog have the same version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          package="$(jq -r .version package.json)"
+          [ "$version" = "$package" ] || { echo "::error::The tag is $GITHUB_REF_NAME, but package.json has $package."; exit 1; }
+          grep -qxF "# $version" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section \"# $version\"."; exit 1; }
+
+  check:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+      - name: Release with the notes of this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v title="# ${GITHUB_REF_NAME#v}" '$0 == title { on = 1; next } /^# / { on = 0 } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" corvus-db-*.vsix --verify-tag --title "Corvus DB ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"
+
+  # Off until the repository variable MARKETPLACE is "true". Needs a Trusted Publishing policy for release.yml, and no token:
+  # https://code.visualstudio.com/api/working-with-extensions/publishing-extension#publish-with-github-actions-and-trusted-publishing
+  marketplace:
+    needs: release
+    if: vars.MARKETPLACE == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+      - run: node_modules/.bin/vsce publish --oidc --skip-duplicate --packagePath corvus-db-*.vsix

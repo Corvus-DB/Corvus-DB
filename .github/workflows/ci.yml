@@ -1,0 +1,45 @@
+# Checks every push to main and every pull request. release.yml runs the same before a release.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04 # has sqlite3 and xvfb, which the VS Code tests need
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run test:unit
+
+      - name: Package
+        run: |
+          npm pkg set repository.type=git repository.url="https://github.com/$GITHUB_REPOSITORY.git"
+          bun run package
+
+      # the tests get the files of the package, so what is released is what was tested
+      - name: Test the package in VS Code
+        run: |
+          unzip -q corvus-db-*.vsix -d "$RUNNER_TEMP/package"
+          EXT_PATH="$RUNNER_TEMP/package/extension" xvfb-run -a node test/vscode/run.mjs
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vsix
+          path: corvus-db-*.vsix
+          if-no-files-found: error

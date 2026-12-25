@@ -1,0 +1,7 @@
+out
+node_modules
+.idea/
+.vscode-test/
+*.vsix
+.prettierrc
+yarn.lock
