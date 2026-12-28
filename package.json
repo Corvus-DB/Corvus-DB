@@ -2,8 +2,15 @@
   "name": "corvus-db",
   "displayName": "Corvus DB: SQL and NoSQL Database Client",
   "description": "MySQL, PostgreSQL, SQL Server, Oracle, SQLite, MongoDB, Redis, Elasticsearch, Snowflake and many more databases, with queues, files and servers in the same list, and still growing. Results open in the bottom panel.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "LxanderCorvus",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Corvus-DB/Corvus-DB.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Corvus-DB/Corvus-DB/issues"
+  },
   "icon": "resources/logo.png",
   "engines": {
     "vscode": "^1.90.0"

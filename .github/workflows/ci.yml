@@ -27,10 +27,7 @@ jobs:
       - run: bun run lint
       - run: bun run test:unit
 
-      - name: Package
-        run: |
-          npm pkg set repository.type=git repository.url="https://github.com/$GITHUB_REPOSITORY.git"
-          bun run package
+      - run: bun run package
 
       # the tests get the files of the package, so what is released is what was tested
       - name: Test the package in VS Code

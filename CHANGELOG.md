@@ -1,5 +1,9 @@
 # CHANGELOG
 
+# 1.0.1
+
+- The extension panel and the Marketplace page link to the repository and to its issues.
+
 # 1.0.0
 
 The first public release.
