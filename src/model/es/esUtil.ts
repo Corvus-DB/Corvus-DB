@@ -24,7 +24,7 @@ export class EsUtil {
         }
         await confirmChange(node, [query]);
         const connection = await node.getConnection(), start = Date.now();
-        const marks = RunMarks.begin(origin, 1);
+        const marks = RunMarks.begin(origin, 1, node.dbType);
         marks?.set(0, "busy");
         connection.query(query, 'dontParse', async (err, data) => {
             marks?.set(0, err ? "failed" : "ok");

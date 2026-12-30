@@ -22,5 +22,13 @@ test("sql server", async t => {
         assert.equal((await run("select 1 as one", dbo)).content.data[0].one, 1);
         assert.equal((await run("update item set name=N'c' where id=2", dbo)).content.affectedRows, 1);
     });
+    await t.test("a script without semicolons", async () => {
+        const rows = async (sql: string) => { const { type, content } = await run(sql, dbo); assert.equal(type, "DATA", content.message); return content.data; };
+        assert.deepEqual(await rows("create table #t (a int)\ninsert into #t values (1), (2)\n\nselect *\nfrom #t\n\nwhere a > 1"), [{ a: 2 }], "statements share the temporary table");
+        assert.deepEqual(await rows("set identity_insert item on\ninsert into item (id, name) values (70, N'x')\nset identity_insert item off\nselect name from item where id = 70"), [{ name: "x" }]);
+        assert.deepEqual(await rows("insert into item (name) values (N'y')\nselect scope_identity() as id"), [{ id: 71 }]);
+        assert.deepEqual(await rows("declare @a int = 5\nselect @a as a"), [{ a: 5 }]);
+        await dbo.execute("delete from item where id >= 70");
+    });
     await t.test("saving edits of the grid", async () => assert.ok(await editRows(dbo, "select * from item")));
 });

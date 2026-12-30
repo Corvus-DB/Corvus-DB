@@ -179,8 +179,13 @@ export class QueryPage {
             const { suggestionsAt } = await import("@/provider/complete/completionProvider");
             this.post(session, "COMPLETIONS", { request, ...await suggestionsAt(sql, offset, session.node) });
         },
-        mutate: async (session, { statements, checks = [] }: { statements: string[]; checks?: RowCheck[] }) => {
+        /** `unseen` is what to show when nobody has confirmed the statements: production always asks. */
+        mutate: async (session, { statements, checks = [], unseen }: { statements: string[]; checks?: RowCheck[]; unseen?: object }) => {
             const { node } = session;
+            if (unseen && policyOf(node).environment == "production") {
+                this.post(session, "DATABASE", { place: placeOf(node), guard: guardOf(node) }); // the page may know it from before
+                return this.post(session, "REVIEW", unseen);
+            }
             try {
                 for (const { sql, expected } of checks) {
                     const [row] = await node.execute<any[]>(sql, undefined, false), found = Number(Object.values(row)[0]);

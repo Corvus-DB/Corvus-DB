@@ -28,7 +28,7 @@ How each one is tested:
 2. Pick a server, fill in the form, press **Test**, then **Connect**. Saved connections start folded and connect when you open them.
 3. `Shift+Alt+P` asks for the connection, then for its database, and opens a query file on it. The active connection is on top, the others are in alphabetical order.
 4. Under every database, **Query** lists its query files. The + next to it adds another one; each file runs against the database it belongs to. The first time, you are asked for the folder to keep your files in; it can be a folder of a git repository. In it they are at `<connection>/<database>/<schema>/`. **Choose Folder for Query Files…** in the command palette changes it.
-5. `Ctrl+Enter` runs the statement under the cursor.
+5. `Ctrl+Enter` runs the statement under the cursor. Statements need no semicolon when each one begins on a new line.
 6. An icon next to the statement shows whether it is running, went through or failed.
 7. Set the **Environment** of a connection in its form. Production ones are red wherever they show up, and ask before every change.
 8. The gear on top of the Connections view opens the settings and tools.
@@ -102,6 +102,7 @@ A result can be edited when it comes from one table and has its primary key amon
 
 - **Completion** offers columns right after SELECT, WHERE, ORDER BY and GROUP BY, and after JOIN the tables that have a foreign key, with the condition filled in.
 - **Values.** `WHERE id = :id` asks for the value and remembers it. Several go into `IN (:ids)`, with commas between them.
+- **Semicolons** are optional between statements that begin on a new line. Blank lines inside a query do not end it, and neither does what continues it, like the SELECT after a UNION, a WITH or an INSERT. Functions, procedures, triggers and `BEGIN` or `DECLARE` blocks still end with one. When something is split wrongly, a semicolon or Run Without Parsing decides.
 - **Run Without Parsing** (right-click or the command palette) sends the selection, or the whole file, in one piece: comments stay, `:id` is not asked for, no limit is added. For syntax that is split wrongly. The checks for production and read-only connections still apply.
 - **Format Selection** writes keywords in capitals with `corvusDB.format.uppercase`.
 - **Run** and **Analyze** are above each query. Analyze is only there for a SELECT, and is the same as Explain. `corvusDB.disableSqlCodeLen` hides both.
@@ -157,7 +158,7 @@ Right-click a cell, a column name or a tab for the rest: pin, freeze, copy as, f
 - **The query box** suggests names and colors the query like a query file does. The marked statement is the one that runs.
 - **JSON view.** The arrows fold objects and arrays, the button at the top all rows.
 - **Limits.** A SELECT without a limit is read page by page (`corvusDB.limitSelects`).
-- **Nothing is written unseen.** Saving, inserting, deleting and importing show their statements first and run them when you press **Execute**. `</>` below the rows shows what ran to read them.
+- **Nothing is written unseen.** Saving, inserting, deleting and importing show their statements first and run them when you press **Execute**. Turn off `corvusDB.result.confirmChanges` to save, insert and delete without that. Production connections and imports always ask, and so does a change that would lose your other unsaved ones. `</>` below the rows shows what ran to read them.
 - **Safety.** An UPDATE or DELETE without a WHERE asks first (`corvusDB.confirmUnsafeQuery`).
 - **After a restart** the tabs are back, and run their query when you ask (`corvusDB.restoreTabs`).
 

@@ -1,5 +1,6 @@
-import { DatabaseType, serverOf } from "./servers";
-import { BACKSLASH } from "./tokens";
+import { DatabaseType, isSql, serverOf } from "./servers";
+import { statementTokens } from "./statements";
+import { BACKSLASH, isWord } from "./tokens";
 
 /** Builds the statements behind the result grid. Pure, so the webview, the host and the tests share it. */
 
@@ -55,6 +56,8 @@ const NUMERIC = /int|dec|numeric|float|double|real|money|serial|number|^bit$|boo
 const NUMBER = /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
 const BYTES = /^((tiny|medium|long)?blob|(var)?binary(?!_)|bytea|(long )?raw|image|bytes)/i;
 const SHAPE = /^(geom\w*|(multi)?(point|linestring|polygon))$/i;
+export { isSql };
+
 const T = DatabaseType;
 /** ... and where a doubled quote is not. */
 const BACKSLASH_QUOTE: string[] = [T.BIGQUERY, T.DATABRICKS, T.HIVE, T.NEO4J];
@@ -274,46 +277,35 @@ export function unlimitedSql(sql: string): string {
 /** Comments and quoted text, where words mean nothing. */
 const TEXT = /--[^\n]*|\/\*[^]*?\*\/|'(?:[^'\\]|\\.|'')*'/g;
 
-/** Splits a script. Text in quotes, comments and $$ bodies may hold a semicolon. */
-export const splitStatements = (sql: string): string[] => statementsAt(sql).map(({ text }) => text);
+/** Splits a script, see `statementTokens`. */
+export const splitStatements = (sql: string, dbType: string): string[] => statementsAt(sql, dbType).map(({ text }) => text);
 
-/** The statements and where they are, without the comments in front of them. */
-export function statementsAt(sql: string): { text: string; from: number; to: number }[] {
-    const found: { text: string; from: number; to: number }[] = [];
-    let from = 0;
-    const cut = (to: number) => {
-        const part = sql.slice(from, to), text = part.trim();
-        if (text.replace(TEXT, match => match[0] == "'" ? match : "").trim()) found.push({ text, from: from + /^(\s+|--[^\n]*|\/\*[^]*?\*\/)*/.exec(part)![0].length, to: from + part.trimEnd().length });
-        from = to + 1;
-    };
-    for (const { 0: token, index } of sql.matchAll(/--[^\n]*|\/\*[^]*?\*\/|'(?:[^'\\]|\\.|'')*'|"[^"]*"|`[^`]*`|(\$\w*\$)[^]*?\1|;/g)) if (token == ";") cut(index);
-    cut(sql.length);
-    return found;
-}
+/** The statements and where they are, without the comments around them. */
+export const statementsAt = (sql: string, dbType: string) => statementTokens(sql, dbType).map(tokens => {
+    const from = tokens[0].at, last = tokens.at(-1)!, to = last.at + last.text.length;
+    return { text: sql.slice(from, to), from, to };
+});
 
 /** Scripts in which a semicolon does not end a statement. They are sent as a whole. */
-export const BLOCKS = /\b(delimiter|declare|begin)\b|^\s*go\s*$/im;
+export const BLOCKS = /\b(delimiter|declare|begin|scope_identity)\b|^\s*go\s*$/im;
 /** What runs when the cursor is at a place: its statement, or the last one before it. */
-export function statementAt(sql: string, offset: number): { text: string; from: number; to: number } | undefined {
+export function statementAt(sql: string, offset: number, dbType: string): { text: string; from: number; to: number } | undefined {
     if (BLOCKS.test(sql)) return undefined;
-    const all = statementsAt(sql);
+    const all = statementsAt(sql, dbType);
     return all.findLast(({ from }) => from <= offset) ?? all[0];
 }
 
 /** Whether a script changes every row of a table: an UPDATE or DELETE without a WHERE. */
-export const isUnsafe = (sql: string) => splitStatements(sql).map(statement => statement.replace(TEXT, "").trim())
-    .some(statement => /^(update|delete)\b/i.test(statement) && !/\bwhere\b/i.test(statement));
+export const isUnsafe = (sql: string, dbType: string) => statementTokens(sql, dbType)
+    .some(tokens => isWord(tokens[0], "update", "delete") && !tokens.some(token => isWord(token, "where")));
 
 /** A select that would load a whole table, and to which a limit can be added. */
 export function isUnlimited(sql: string, dbType: string): boolean {
-    if (!isSql(dbType) || splitStatements(sql).length != 1) return false;
+    if (!isSql(dbType) || statementTokens(sql, dbType).length != 1) return false;
     const select = splitSelect(sql);
     if (!select || select.tail || /\b(top|into)\b/i.test(select.head.replace(TEXT, ""))) return false;
     return !(serverOf(dbType).family == "mssql" && /^select\s+distinct\b/i.test(select.head)); // its paging needs an order by a selected column
 }
-
-/** Servers that are asked in sql, with a WHERE and a LIMIT of some kind. */
-export const isSql = (dbType: string) => serverOf(dbType).tree != "resources" && ![T.ES, T.MONGO_DB, T.REDIS, T.NEO4J, T.CASSANDRA, T.SSH, T.FTP].includes(dbType as DatabaseType);
 
 /** Can a row be added or, when its key is taken, changed? */
 export const canUpsert = ({ dbType, primaryKeys }: Pick<Target, "dbType" | "primaryKeys">) => !!primaryKeys.length

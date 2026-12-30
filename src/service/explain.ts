@@ -16,7 +16,7 @@ type Rows = Record<string, any>[];
 export async function explain(sql: string, node: Node, tab?: string) {
     if (!node) throw new Error("Choose a database first.");
     if (!isSql(node.dbType)) throw new Error(`${serverOf(node.dbType).label} has no plans to show here.`);
-    const [written, ...more] = splitStatements(sql);
+    const [written, ...more] = splitStatements(sql, node.dbType);
     if (!written) throw new Error("There is no query to explain here.");
     if (more.length) throw new Error("Select one statement to explain.");
     if (asksForPlan(written)) return QueryUnit.runQuery(written, node, { viewId: tab });

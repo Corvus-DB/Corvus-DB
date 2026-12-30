@@ -20,17 +20,17 @@ function scannerOf(dbType: string): RegExp {
     const { type, family, quote } = serverOf(dbType), key = `${type}`;
     let scanner = scanners.get(key);
     if (scanner) return scanner;
-    const mysql = family == "mysql", slashes = mysql || BACKSLASH.includes(type), dollars = family == "postgres" || [T.DUCKDB, T.SNOWFLAKE].includes(type);
+    const mysql = family == "mysql", slashes = mysql || BACKSLASH.includes(type), dollars = family == "postgres" || [T.DUCKDB, T.SNOWFLAKE, T.DATABRICKS, T.JDBC].includes(type);
     const quoted = (mark: string, escapes: boolean) => `${mark}(?:[^${mark}${escapes ? "\\\\" : ""}]|${escapes ? "\\\\[^]|" : ""}${mark}${mark})*(?:${mark}|$)`;
     const texts = [quoted("'", slashes)], names = [quoted("`", false)];
     if (family == "postgres") texts.unshift(quoted("'", true).replace(/^/, "[eE]"));
     if (dollars) texts.push("(\\$(?:[A-Za-z_]\\w*)?\\$)[^]*?(?:\\k<dollar>|$)".replace("(\\$", "(?<dollar>\\$"));
     (mysql || slashes && quote == "`" ? texts : names).push(quoted("\"", slashes));
     if (quote == "[" || family == "sqlite") names.push("\\[[^\\]]*(?:\\]|$)");
-    const comments = [mysql ? "--(?=\\s|$)[^\\n]*" : "--[^\\n]*", mysql ? "\\/\\*(?![!M])[^]*?(?:\\*\\/|$)" : "\\/\\*[^]*?(?:\\*\\/|$)"];
+    const comments = [mysql ? "--(?=\\s|$)[^\\n]*" : "--[^\\n]*", mysql ? "\\/\\*(?!M?!)[^]*?(?:\\*\\/|$)" : "\\/\\*[^]*?(?:\\*\\/|$)"];
     if (mysql || type == T.BIGQUERY) comments.push("#[^\\n]*");
     const words = `${family == "mssql" ? "#{1,2}" : "(?!)"}[\\w$]+|[\\p{L}_@$][\\p{L}\\p{N}_@$#]*`;
-    scanner = new RegExp(`(?<comment>${comments.join("|")})|(?<text>${texts.join("|")})|(?<name>${names.join("|")})|(?<number>\\d[\\w.]*)|(?<word>${words})|(?<symbol>\\/\\*[!M]|::|:=|<=>|<>|!=|<=|>=|\\|\\||->>|->|[^\\s])`, "gu");
+    scanner = new RegExp(`(?<comment>${comments.join("|")})|(?<text>${texts.join("|")})|(?<name>${names.join("|")})|(?<number>\\d[\\w.]*)|(?<word>${words})|(?<symbol>\\/\\*M?!|::|:=|<=>|<>|!=|<=|>=|\\|\\||->>|->|[^\\s])`, "gu");
     scanners.set(key, scanner);
     return scanner;
 }
@@ -45,15 +45,7 @@ export function tokenize(sql: string, dbType: string): Token[] {
     return tokens;
 }
 
-/** The words of each statement. */
-export function statementTokens(sql: string, dbType: string): Token[][] {
-    const statements: Token[][] = [[]];
-    for (const token of tokenize(sql, dbType)) {
-        if (token.kind == "symbol" && token.text == ";") statements.push([]);
-        else statements.at(-1)!.push(token);
-    }
-    return statements.filter(statement => statement.length);
-}
+export const withoutComments = (sql: string, dbType: string) => sql.replace(scannerOf(dbType), (text, ...rest) => rest.at(-1).comment == null ? text : "");
 
 /** Whether a token is one of these words, whatever their case. Quoted ones are names. */
 export const isWord = (token: Token | undefined, ...words: string[]) => token?.kind == "word" && words.includes(token.text.toLowerCase());

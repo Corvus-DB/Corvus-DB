@@ -1,6 +1,7 @@
 import { DatabaseType, serverOf } from "./servers";
 import { quoteText } from "./sql";
-import { isName, isSymbol, isWord, plainName, statementTokens, type Token } from "./tokens";
+import { statementTokens } from "./statements";
+import { isName, isSymbol, isWord, plainName, type Token } from "./tokens";
 
 /**
  * What a table is made of, read from the statement that creates it, and the statements that turn one definition into another.

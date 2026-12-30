@@ -8,21 +8,20 @@ import { DbTreeDataProvider } from "@/provider/treeDataProvider";
 import { DatabaseCache } from "@/service/common/databaseCache";
 import { ConnectionManager } from "@/service/connectionManager";
 import { ServiceManager } from "@/service/serviceManager";
-import { context, Position, TreeItemCollapsibleState } from "../vscode-mock";
+import { context, Position, textDocument, TreeItemCollapsibleState } from "../vscode-mock";
 
 new ServiceManager(context);
 
 test("a document is parsed once per version", () => {
-    const lines = ["select 1;", "select 2;", ""];
-    let read = 0;
-    const document: any = { version: 1, lineCount: lines.length, lineAt: (i: number) => { read++; return { text: lines[i] }; } };
+    let read = 0, now = textDocument("select 1;\nselect 2;\n");
+    const document: any = { version: 1, getText: (range: any) => { read++; return now.getText(range); }, positionAt: (offset: number) => now.positionAt(offset) };
     const first = SQLParser.parseBlocks(document);
     assert.equal(SQLParser.parseBlocks(document), first);
     assert.equal(SQLParser.parseBlockSingle(document, new Position(1, 3) as any), first[1]);
     assert.equal(SQLParser.parseBlockSingle(document, new Position(2, 0) as any), first[1], "below the last statement, the last one is meant");
-    assert.equal(read, 3);
+    assert.equal(read, 1);
     document.version++;
-    lines[2] = "select 3";
+    now = textDocument("select 1;\nselect 2;\nselect 3");
     assert.equal(SQLParser.parseBlocks(document).length, 3);
 });
 

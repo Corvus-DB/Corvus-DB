@@ -1,7 +1,8 @@
 import { startsBody } from "./parameters";
 import { analyse, nameOf, resolve, visibleTables, type TableRef } from "./scope";
 import { RESERVED } from "./sql";
-import { isName, isSymbol, isWord, plainName, statementTokens, type Token } from "./tokens";
+import { statementTokens } from "./statements";
+import { isName, isSymbol, isWord, plainName, type Token } from "./tokens";
 
 /** Which names of a script have to be tables or columns. What could be something else is left out: a wrong warning is worse than none. */
 

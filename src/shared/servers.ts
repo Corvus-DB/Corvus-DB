@@ -275,6 +275,9 @@ export function serverOf(type?: string): Server {
     return byType.get(type ?? DatabaseType.MYSQL) ?? byType.get(DatabaseType.MYSQL)!;
 }
 
+/** Servers that are asked in sql, with a WHERE and a LIMIT of some kind. */
+export const isSql = (dbType: string) => serverOf(dbType).tree != "resources" && ![DatabaseType.ES, DatabaseType.MONGO_DB, DatabaseType.REDIS, DatabaseType.NEO4J, DatabaseType.CASSANDRA, DatabaseType.SSH, DatabaseType.FTP].includes(dbType as DatabaseType);
+
 /** Whether it has tables whose structure can be compared. */
 export function hasTables(type?: string): boolean {
     return !["custom", "resources"].includes(serverOf(type).tree) && type != DatabaseType.MONGO_DB;

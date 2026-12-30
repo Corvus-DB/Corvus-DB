@@ -26,7 +26,7 @@ interface ResultNotice { kind: "success" | "error" | "info"; text: string; sql?:
 /** The settings under `corvusDB.result`. */
 export interface Style {
     sqlBox: boolean; rowHeight: number; maxColumnWidth: number; align: "auto" | "left" | "center" | "right"; borders: "all" | "horizontal" | "vertical" | "none";
-    striped: boolean; rowNumbers: boolean; types: boolean; comments: boolean; countRows: boolean;
+    striped: boolean; rowNumbers: boolean; types: boolean; comments: boolean; countRows: boolean; confirmChanges: boolean;
 }
 export type View = "grid" | "flipped" | "json";
 /** A place in the grid: indexes of a visible row and column. */
@@ -106,7 +106,7 @@ const styled = hostEvent<Partial<Style>>("results", "STYLE"), undocked = hostEve
 /** By session, see Guard. `lost`: its connection is gone, and with it the changes. */
 export type OpenTransactions = Record<string, { changes: number; lost?: boolean }>;
 const transacted = hostEvent<{ open: OpenTransactions; rolledBack?: string }>("results", "TRANSACTIONS");
-const STYLE: Style = { sqlBox: true, rowHeight: 26, maxColumnWidth: 340, align: "auto", borders: "all", striped: true, rowNumbers: true, types: true, comments: false, countRows: true };
+const STYLE: Style = { sqlBox: true, rowHeight: 26, maxColumnWidth: 340, align: "auto", borders: "all", striped: true, rowNumbers: true, types: true, comments: false, countRows: true, confirmChanges: true };
 
 const initialState = { tabs: [] as ResultTab[], active: null as string | null, style: STYLE, transactions: {} as OpenTransactions, /** This page is an editor that holds one tab. */ undocked: false };
 type State = typeof initialState;
@@ -402,18 +402,22 @@ export const goToPage = (id: string, page: number, size?: number): AppThunk => (
     dispatch(toHost("page", { page, size: size ?? tab.page.size }, id));
 };
 
-/** Every change of data starts here: it shows the statements, and `executeReview` sends them. */
+/** Every change of data starts here: it shows the statements, and `executeReview` sends them. Without `confirmChanges` they go at once, and the host shows them when the connection is production. */
 const mutate = (id: string, look: { title: (table: string) => string; danger?: boolean }, build: (tab: ResultTab, target: Target) => string[], /** The rows each statement is for, as they were. */ touches: (tab: ResultTab) => Row[][], savesEdits = false): AppThunk => (dispatch, getState) => {
-    const tab = find(getState().results, id)!, review = { title: look.title(tab.result!.table!), danger: look.danger };
+    const { style } = getState().results, tab = find(getState().results, id)!, about = { title: look.title(tab.result!.table!), danger: look.danger };
     const lost = !savesEdits && Object.keys(tab.edits).length > 0;
     try {
         const target = targetOf(tab), statements = build(tab, target);
         if (!statements.length) return;
         const checks = target.byValues ? touches(tab).filter(rows => rows.length).map(rows => rowCheck(target, rows)) : [];
         const warning = [checks.length && "This table has no primary key, so rows are found by their old values. Nothing is changed when more rows than these have them.", lost && "The other changes in the table are not part of this, and are lost. Save them first to keep them."].filter(Boolean).join(" ");
-        dispatch(tabChanged({ id, notice: null, review: { ...review, statements, count: statements.length, send: { type: "mutate", content: { statements, checks } }, ...warning && { warning } } }));
+        const content = { statements, checks }, review: Review = { ...about, statements, count: statements.length, send: { type: "mutate", content }, ...warning && { warning } };
+        if (style.confirmChanges || lost) return void dispatch(tabChanged({ id, notice: null, review }));
+        if (tab.saving) return;
+        dispatch(tabChanged({ id, saving: true, notice: null }));
+        dispatch(toHost("mutate", { ...content, unseen: review }, id));
     } catch (error) {
-        dispatch(tabChanged({ id, review: { ...review, statements: [], count: 0, error: (error as Error).message, send: { type: "mutate", content: { statements: [] } } } }));
+        dispatch(tabChanged({ id, review: { ...about, statements: [], count: 0, error: (error as Error).message, send: { type: "mutate", content: { statements: [] } } } }));
     }
 };
 

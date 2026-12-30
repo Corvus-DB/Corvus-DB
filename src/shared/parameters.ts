@@ -1,6 +1,7 @@
 import { serverOf } from "./servers";
 import { isSql, quoteText } from "./sql";
-import { isSymbol, isWord, statementTokens, type Token } from "./tokens";
+import { statementTokens } from "./statements";
+import { isSymbol, isWord, type Token } from "./tokens";
 
 /** Values that are left open in a query: `WHERE id = :id`. */
 

@@ -40,6 +40,26 @@ test("nothing is written before the statements are confirmed", async () => {
     assert.deepEqual([tab().review!.error, tab().edits[0].name], ["no", "x"]);
     host("MUTATED", { count: 1 });
     assert.deepEqual([tab().review, tab().saves], [null, 1]);
+
+    // corvusDB.result.confirmChanges is off
+    sent.length = 0;
+    host("STYLE", { confirmChanges: false });
+    store.dispatch(slice.cellsEdited({ id: "t", edits: [{ row: 0, column: "name", value: "x" }] }));
+    store.dispatch(slice.saveEdits("t"));
+    store.dispatch(slice.saveEdits("t"));
+    assert.deepEqual([tab().review, writes().map(({ content }) => content.statements)], [null, [shown]], "sent at once, and once");
+    host("MUTATE_FAILED", { message: "no" });
+    assert.deepEqual([tab().review, tab().saving, tab().notice?.text, tab().edits[0].name], [null, false, "no", "x"], "an error shows, and nothing is lost");
+    store.dispatch(slice.deleteRows("t", [1]));
+    assert.ok(tab().review!.warning, "it still asks before other changes are lost");
+    store.dispatch(slice.tabChanged({ id: "t", review: null }));
+    store.dispatch(slice.saveEdits("t"));
+    host("REVIEW", writes().at(-1).content.unseen);
+    assert.deepEqual([tab().review!.statements, tab().saving, tab().edits[0].name], [shown, false, "x"], "the host wants it confirmed");
+    store.dispatch(slice.executeReview("t"));
+    assert.deepEqual(writes().at(-1).content, { statements: shown, checks: [] });
+    host("MUTATED", { count: 1 });
+    host("STYLE", { confirmChanges: true });
 });
 
 test("an import tells what it will run", async () => {

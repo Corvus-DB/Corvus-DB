@@ -61,12 +61,12 @@ test("a word in quotes is no table", () => {
     assert.equal(tableIn("select 'it''s from x' a -- from y\n from item")?.name, "item");
 });
 test("scripts are split at the semicolons that end a statement", () => {
-    assert.deepEqual(splitStatements("select ';' a; -- one; two\nselect 2;;/* ; */\n do $x$ a; b; $x$; update t set a = \";\""),
-        ["select ';' a", "-- one; two\nselect 2", "/* ; */\n do $x$ a; b; $x$", 'update t set a = ";"']);
-    assert.deepEqual(splitStatements("-- nothing\n;"), []);
+    assert.deepEqual(splitStatements("select ';' a; -- one; two\nselect 2;;/* ; */\n do $x$ a; b; $x$; update t set a = \";\"", "PostgreSQL"),
+        ["select ';' a", "select 2", "do $x$ a; b; $x$", 'update t set a = ";"']);
+    assert.deepEqual(splitStatements("-- nothing\n;", "MySQL"), []);
 });
 test("statements that need care", () => {
-    assert.deepEqual(["delete from a", "select 1; update a set b = 'where'", "delete from a where 1=1", "/* x */ update a set b=1 -- where", "insert into a values (1) on duplicate key update b=1"].map(isUnsafe), [true, true, false, true, false]);
+    assert.deepEqual(["delete from a", "select 1; update a set b = 'where'", "delete from a where 1=1", "/* x */ update a set b=1 -- where", "insert into a values (1) on duplicate key update b=1"].map(sql => isUnsafe(sql, "MySQL")), [true, true, false, true, false]);
     const open = (sql: string, dbType = "MySQL") => isUnlimited(sql, dbType);
     assert.deepEqual([open("select * from a"), open("select * from a limit 5"), open("select 1"), open("show tables"), open("select * into b from a"), open("select a from b; select 2 from c")], [true, false, false, false, false, false]);
     assert.deepEqual([open("select distinct a from b", "SqlServer"), open("select a from b", "SqlServer"), open("select top 5 a from b", "SqlServer"), open("GET /a", "ElasticSearch")], [false, true, false, false]);
@@ -98,7 +98,7 @@ test("summary of the selected cells", () => {
     assert.equal(summarize([]).numbers, 0);
 });
 test("the statement at the cursor of the query box", () => {
-    const at = (sql: string) => statementAt(sql.replace("|", ""), sql.indexOf("|"))?.text;
+    const at = (sql: string) => statementAt(sql.replace("|", ""), sql.indexOf("|"), "MySQL")?.text;
     assert.deepEqual([at("|select 1; select 2"), at("select 1; sel|ect 2;"), at("select ';|'; select 2"), at("select 1;\n\n|"), at("  |select 1")], ["select 1", "select 2", "select ';'", "select 1", "select 1"]);
     assert.deepEqual([at("|"), at("begin select 1; select| 2; end")], [undefined, undefined]);
 });

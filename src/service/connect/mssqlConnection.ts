@@ -70,14 +70,15 @@ export class MSSqlConnnection extends ConnectionPool<Connection>{
 
             this.running.add(connection);
             const isDML = sql.match(/^\s*\b(insert|update|delete)\b/i)
-            connection.execSql(new Request(sql, (err, rowCount) => {
+            // `execSql` would drop a #table and undo a SET when the statement ends
+            connection.execSqlBatch(new Request(sql, (err, rowCount) => {
                 this.running.delete(connection);
                 const multi = columnCount > 1;
                 event.emit("end")
                 if (callback) {
                     if (err) {
                         callback(told(err), null)
-                    } else if (isDML) {
+                    } else if (isDML && !columnCount) {
                         callback(null, { affectedRows: rowCount })
                     } else {
                         if (multi) datas.push(tempDatas)
@@ -123,7 +124,6 @@ export class MSSqlConnnection extends ConnectionPool<Connection>{
     /** How a statement would run. With the switch on, the server describes what it is sent instead of running it: a harmless query has to show that first. */
     async planOf(sql: string): Promise<Record<string, any>[]> {
         const pooled = await this.getConnection(), connection = pooled.actual;
-        // `execSql` would keep the switch to itself
         const send = (batch: string) => new Promise<Record<string, any>[]>((resolve, reject) => {
             const rows: Record<string, any>[] = [];
             connection.execSqlBatch(new Request(batch, error => error ? reject(told(error)) : resolve(rows))

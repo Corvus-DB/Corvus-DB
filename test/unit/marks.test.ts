@@ -48,8 +48,8 @@ test("the gutter shows how each statement went", async () => {
 });
 
 test("marks follow their statement until it changes", () => {
-    const sql = "-- a\nselect 1;\n  select 2", after = (rangeOffset: number, rangeLength: number, text: string) => moved(statementsAt(sql).map(({ from, to }) => ({ from, to })), { rangeOffset, rangeLength, text }).map(({ from }) => from);
-    assert.deepEqual(statementsAt(sql).map(({ from, to }) => sql.slice(from, to)), ["select 1", "select 2"]);
+    const sql = "-- a\nselect 1;\n  select 2", after = (rangeOffset: number, rangeLength: number, text: string) => moved(statementsAt(sql, "MySQL").map(({ from, to }) => ({ from, to })), { rangeOffset, rangeLength, text }).map(({ from }) => from);
+    assert.deepEqual(statementsAt(sql, "MySQL").map(({ from, to }) => sql.slice(from, to)), ["select 1", "select 2"]);
     assert.deepEqual(after(0, 0, "x\n"), [7, 19]);
     assert.deepEqual(after(6, 0, "x"), [18]);
     assert.deepEqual(after(25, 0, "\nselect 3"), [5, 17]);

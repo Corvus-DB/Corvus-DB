@@ -87,7 +87,7 @@ const shown = (_: string, value: any) => typeof value == "bigint" ? String(value
 
 let runs = 0;
 async function runQuery(input: Input, token?: Token) {
-    const connection = await connectionNamed(input.connection), statements = splitStatements(input.sql ?? "");
+    const connection = await connectionNamed(input.connection), statements = splitStatements(input.sql ?? "", connection.dbType!);
     if (statements.length != 1) throw new Error("Give one statement at a time.");
     const [sql] = statements, dbType = connection.dbType!, changes = writes(sql, dbType);
     if (changes) {

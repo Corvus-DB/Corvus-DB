@@ -1,5 +1,6 @@
 import { DatabaseType, serverOf } from "./servers";
-import { isSymbol, isWord, statementTokens, tokenize, type Token } from "./tokens";
+import { statementTokens } from "./statements";
+import { isSymbol, isWord, tokenize, type Token } from "./tokens";
 
 /**
  * Tells whether a statement may change something. What is not known to only read counts as a change:
@@ -20,7 +21,7 @@ const has = (tokens: Token[], ...words: string[]) => tokens.some(token => isWord
 function statementWrites(tokens: Token[], dbType: string): boolean {
     const { family } = serverOf(dbType), [first, second] = tokens;
     if (isSymbol(first, "(")) return statementWrites(tokens.slice(1), dbType);
-    if (tokens.some(token => isSymbol(token, "/*!", "/*M"))) return true;
+    if (tokens.some(token => isSymbol(token, "/*!", "/*M!"))) return true;
     if (family == "mssql") {
         const from = isWord(first, "exec", "execute") ? 1 : 0;
         if (TSQL_READS.test(tokens[from]?.text ?? "")) return has(tokens.slice(from + 1), ...TSQL);

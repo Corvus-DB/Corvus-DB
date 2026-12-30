@@ -382,6 +382,13 @@ async function tablesAndFiles() {
     await page("the statement of the new row", /INSERT INTO [^]*title[^]*it''s a washer/i);
     await press("Execute");
     await page("the new row, with its default", /nut[^]*it's a washer[^]*5[^]*2 rows/);
+    const confirms = (on?: boolean) => vscode.workspace.getConfiguration("corvusDB").update("result.confirmChanges", on, vscode.ConfigurationTarget.Global);
+    await confirms(false);
+    await press("Insert row");
+    await fill("title", "a rivet");
+    await press("Insert…");
+    await page("one more row, without a question", /a rivet[^]*3 rows/);
+    await confirms();
     await webviews("(line => { const range = page.createRange(), walker = page.createTreeWalker(line, 4); let left = 16, text; while ((text = walker.nextNode()) && text.length < left) left -= text.length; range.setStart(text, left - 1); range.setEnd(text, left); const { x, y, height } = range.getBoundingClientRect(); ['mousedown', 'mouseup', 'click'].forEach(type => line.dispatchEvent(new MouseEvent(type, { bubbles: true, metaKey: true, clientX: x + 2, clientY: y + height / 2 }))); })(page.querySelector('.sql-text .cm-line'))");
     await until("the definition, from the query of the results", async () => tabs().includes("part") && (await value("Name of column 2")).includes("value:title;"));
     await executeCommand("workbench.action.closeActiveEditor");
@@ -390,7 +397,7 @@ async function tablesAndFiles() {
 
     await executeCommand("corvusDB.tools.open");
     await until("the gear screen", () => tabs().includes("Settings and tools"));
-    await page("settings by section", /SQL editor[^]*Ask before running[^]*Results[^]*Row height/);
+    await page("settings by section", /SQL editor[^]*Ask before running[^]*Results[^]*Confirm changes[^]*Row height/);
     assert.deepEqual((await webviews()).errors, []);
     await sleep(Number(process.env.HOLD_MS ?? 0) / 4);
     await executeCommand("workbench.action.closeActiveEditor");
@@ -399,12 +406,12 @@ async function tablesAndFiles() {
     // a second query file: named in a prompt, tied to its database, listed in the tree
     await accept("corvusDB.query.add", () => at("query-1.sql"));
     const second = await active("query-1.sql");
-    await second.edit(e => e.insert(new vscode.Position(0, 0), "select 'from the second file' as origin;"));
+    await second.edit(e => e.insert(new vscode.Position(0, 0), "select 'from the second file' as origin"));
     await second.document.save();
     await executeCommand("corvusDB.runQuery");
     await page("result of the second file", /from the second file/);
     await until("its icon in the gutter", async () => await gutter() == "ok");
-    await second.edit(e => e.insert(new vscode.Position(0, 9999), "\nselect * from missing;"));
+    await second.edit(e => e.insert(new vscode.Position(0, 9999), "\nselect * from missing"));
     await executeCommand("corvusDB.runAllQuery");
     await until("an icon for each statement", async () => await gutter() == "ok,failed");
     await sleep(Number(process.env.HOLD_MS ?? 0) / 4);

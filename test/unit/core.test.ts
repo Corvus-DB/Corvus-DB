@@ -11,14 +11,11 @@ import { FileManager } from "@/common/filesManager";
 import { withoutEmptyLists } from "@/model/interface/sshConfig";
 import { parseResultSet } from "@/service/connect/sqlite/resultSetParser";
 import { DatabaseType } from "@/common/constants";
-import { context, Position } from "../vscode-mock";
+import { context, Position, textDocument } from "../vscode-mock";
 
 new ServiceManager(context);
 
-const doc = (text: string): any => {
-    const lines = text.split("\n");
-    return { lineCount: lines.length, lineAt: (i: number) => ({ text: lines[i] }), getText: () => text };
-};
+const doc = (text: string): any => textDocument(text);
 
 test("format sql", () => {
     assert.equal(sqlFormatter.format("select a,b from t where a=1 and b in (1,2) order by a limit 1,2"),

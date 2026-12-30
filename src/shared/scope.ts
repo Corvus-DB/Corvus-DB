@@ -1,3 +1,4 @@
+import { freshStarts, statementTokens } from "./statements";
 import { isName, isSymbol, isWord, plainName, tokenize, type Token } from "./tokens";
 
 /** Finds out which tables a place in a query can use, and what may be written there. Works on unfinished queries. */
@@ -212,9 +213,10 @@ export const nameOf = ({ alias, path }: TableRef) => alias ?? path.at(-1) ?? "";
 
 /** The table whose name, alias or qualifier is at a position. Not `sure`: only a word that may be the name of one. */
 export function tableAt(sql: string, offset: number, dbType: string): { path: string[]; from: number; to: number; sure: boolean } | undefined {
-    const all = tokenize(sql, dbType), end = (token: Token) => token.at + token.text.length, hit = all.findIndex(token => token.at <= offset && offset <= end(token) && isName(token));
-    if (hit < 0) return undefined;
-    const from = all.findLastIndex((token, i) => i < hit && isSymbol(token, ";")) + 1, to = all.findIndex((token, i) => i > hit && isSymbol(token, ";")), tokens = all.slice(from, to < 0 ? undefined : to), at = hit - from, token = tokens[at];
+    const end = (token: Token) => token.at + token.text.length, isHit = (token: Token) => token.at <= offset && offset <= end(token) && isName(token);
+    const tokens = statementTokens(sql, dbType).find(statement => statement.some(isHit));
+    if (!tokens) return undefined;
+    const at = tokens.findIndex(isHit), token = tokens[at];
     const { states } = analyse(tokens, dbType), { scope, clause } = states[at], isCte = (path: string[]) => path.length == 1 && ctesOf(scope).some(cte => same(cte.path[0], path[0]));
     const place = (first: Token, last: Token) => ({ from: first.at, to: end(last) });
     const ref = [...new Set(states.flatMap(state => state.scope.tables))].find(table => table.tokens.includes(token));
@@ -247,8 +249,12 @@ export function placeAt(sql: string, offset: number, dbType: string): Place | nu
     const open = all.find(({ kind, at, text }) => kind == "name" && at < offset && offset < at + text.length && /\s/.test(sql.slice(offset, at + text.length)));
     if (open) return placeAt(sql.slice(0, offset) + (open.text[0] == "[" ? "]" : open.text[0]) + " " + sql.slice(offset), offset, dbType);
     let from = 0, to = all.length;
-    all.forEach((token, i) => { if (isSymbol(token, ";")) { if (token.at < offset) from = i + 1; else to = Math.min(to, i); } });
-    const tokens = all.slice(from, to), before = tokens.filter(({ at }) => at < offset), last = before.at(-1), end = last ? last.at + last.text.length : all[from - 1]?.at + 1 || 0;
+    const fresh = freshStarts(all, sql, dbType);
+    all.forEach((token, i) => {
+        if (isSymbol(token, ";")) { if (token.at < offset) from = i + 1; else to = Math.min(to, i); }
+        else if (fresh.has(i)) { if (token.at <= offset) from = i; else to = Math.min(to, i); }
+    });
+    const tokens = all.slice(from, to), before = tokens.filter(({ at }) => at < offset), last = before.at(-1), end = last ? last.at + last.text.length : from ? all[from - 1].at + all[from - 1].text.length : 0;
     if (/--|\/\*|^\s*#/.test(sql.slice(end, offset))) return null;
     const inside = !!last && end >= offset;
     if (inside && last.kind == "text" && (end > offset || last.text.length == 1 || last.text.at(-1) != last.text[0])) return null;

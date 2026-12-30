@@ -33,6 +33,39 @@ for (const [name, option, path, session, slow] of SERVERS) test(`${name}: what i
     assert.ok(second != null && (name == "sql server" || second != first));
 });
 
+for (const [name, option, path] of SERVERS.slice(0, 2)) test(`${name}: a script without semicolons`, async () => {
+    let node: Node = await connect({ host: "127.0.0.1", password: PASSWORD, ...option });
+    for (const part of path) node = await child(node, part);
+    const from = mock.posted.length;
+    await QueryUnit.runQuery("create temporary table bare (a int, b varchar(20))\ninsert into bare values (1, 'x;\n\nselect 1'), (2, null)\n\n-- the first one\nupdate bare\nset b = 'y'\n\nwhere a = 1\nwith one as (\n\nselect * from bare where a = 1)\nselect b from one\nunion all\n\nselect null\ndrop table bare", node, { newTab: true });
+    assert.deepEqual(mock.posted.slice(from).filter(({ type }) => type != "RUN" && type != "TRANSACTIONS").map(({ type, content }) => type == "DATA" ? content.data : [type, content.message ?? content.sql]), [[{ b: "y" }, { b: null }], ["DML", "4 statements"]]);
+});
+
+test("postgres: a script with a transaction", async () => {
+    let node: Node = await connect({ host: "127.0.0.1", password: PASSWORD, ...SERVERS[1][1] });
+    for (const part of SERVERS[1][2]) node = await child(node, part);
+    await node.execute("drop table if exists held");
+    await node.execute("create table held (id int, state text)");
+    await node.execute("insert into held values (1, 'done'), (2, 'done')");
+    const run = async (sql: string) => {
+        const from = mock.posted.length;
+        await QueryUnit.runQuery(sql, node, { newTab: true });
+        return mock.posted.slice(from).filter(({ type }) => type != "RUN" && type != "TRANSACTIONS").map(({ type, content }) => type == "DATA" ? content.data : `${type} ${content.message ?? content.sql}`);
+    };
+    const states = async () => (await node.execute<any[]>("select state from held order by id")).map(({ state }) => state);
+    const script = (check: string, end: string) => `BEGIN;\n\n-- 1. targets\nCREATE TEMP TABLE targets ON COMMIT DROP AS\nSELECT id FROM held\nWHERE state = 'done';\n\nUPDATE held h\nSET state = 'open'\nFROM targets t\nWHERE h.id = t.id;\n-- expect: UPDATE 2\n\n${check};\n\n${end};   -- or ROLLBACK; when it is wrong`;
+    assert.deepEqual(await run(script("SELECT count(*)::int AS n FROM targets", "ROLLBACK")), [[{ n: 2 }], "DML 4 statements"]);
+    assert.deepEqual([await states(), Transactions.isOpen(node)], [["done", "done"], false]);
+    const [error, ...more] = await run(script("SELECT * FROM nope", "COMMIT"));
+    assert.match(error, /ERROR relation "nope" does not exist[^]*The 3 statements before it went through/);
+    assert.deepEqual([more, Transactions.isOpen(node)], [[], true], "it stops there, and nothing is committed");
+    await run("rollback");
+    assert.deepEqual([await states(), Transactions.isOpen(node)], [["done", "done"], false]);
+    await run(script("SELECT 1", "COMMIT"));
+    assert.deepEqual([await states(), Transactions.isOpen(node)], [["open", "open"], false]);
+    await node.execute("drop table held");
+});
+
 test("mongodb: closed and opened again", async () => {
     const node = await connect({ dbType: "MongoDB", host: "127.0.0.1", port: 37017 });
     await node.execute("show dbs");

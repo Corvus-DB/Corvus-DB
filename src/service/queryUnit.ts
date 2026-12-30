@@ -85,16 +85,16 @@ export class QueryUnit {
         const written = sql; // the tab keeps it like this
         if (isSql(node.dbType)) {
             if (!raw) sql = fillIn(sql, option.values, node.dbType);
-            if (!asksFirst(node) && isUnsafe(sql) && Global.getConfig(ConfigKey.CONFIRM_UNSAFE) && await vscode.window.showWarningMessage(
+            if (!asksFirst(node) && isUnsafe(sql, node.dbType) && Global.getConfig(ConfigKey.CONFIRM_UNSAFE) && await vscode.window.showWarningMessage(
                 "This changes every row of a table: it has no WHERE.", { modal: true, detail: sql.slice(0, 500) }, "Run anyway") != "Run anyway") return;
         }
 
         // a read-only connection says so itself, in the results
-        const statements = !raw && isSql(node.dbType) && !(hasTransactions(node.dbType) ? sql.replace(BEGIN, "") : sql).match(BLOCKS) ? splitStatements(sql) : [sql];
+        const statements = !raw && isSql(node.dbType) && !(hasTransactions(node.dbType) ? sql.replace(BEGIN, "") : sql).match(BLOCKS) ? splitStatements(sql, node.dbType) : [sql];
         if (!policyOf(node).readOnly && !await mayChange(node, statements, { offerTransaction: !statements.some(statement => transactionControl(statement, node.dbType)) })) return;
 
         if (!to) QueryPage.send({ connection: node, type: MessageType.RUN, queryOption: option, res: { sql: written, inBox: queryOption.inBox } as RunResponse });
-        const marks = origin && RunMarks.begin(origin, statements.length);
+        const marks = origin && RunMarks.begin(origin, statements.length, node.dbType);
         /** Runs one of them and marks how it went, unless it was stopped. */
         const step = async (statement: string, index: number) => {
             marks?.set(index, "busy");
@@ -156,8 +156,9 @@ export class QueryUnit {
             const outcome = outcomeOf({ sql: query, costTime, data, fields, total, flipped: option.flipped });
             return option.to ? { ...outcome, value: data } : outcome;
         } catch (error) {
-            // our limit may be what the server does not take: the query as it was written decides
-            if (limited && Date.now() - start < 2000 && isCurrent(option)) return this.runStatement(sql, node, { ...option, unlimited: true });
+            // our limit may be what the server does not take: the query as it was written decides. PostgreSQL answers nothing more in a transaction that has failed
+            const over = Transactions.isOpen(node) && serverOf(node.dbType).family == "postgres";
+            if (limited && !over && Date.now() - start < 2000 && isCurrent(option)) return this.runStatement(sql, node, { ...option, unlimited: true });
             record();
             Transactions.acknowledge(node, error);
             return { type: MessageType.ERROR, res: { sql, message: error?.message ?? String(error) } as ErrorResponse };
@@ -253,7 +254,7 @@ function outcomeOf(res: DataResponse): Outcome {
     if ((data as any)?.affectedRows) return { type: MessageType.DML, res: { sql, costTime, affectedRows: (data as any).affectedRows } as DMLResponse };
     if (Array.isArray(fields)) {
         const isQuery = fields[0]?.name != undefined;
-        const isEmptyQuery = fields.length == 0 && /\bselect\b|\.collection\b/i.test(sql); // sqlite and mongo
+        const isEmptyQuery = fields.length == 0 && /\bselect\b|\.collection\b/i.test(sql) && !/^\s*(create|insert|update|delete|replace|merge)\b/i.test(sql); // sqlite and mongo
         if (isQuery || isEmptyQuery) return { type: MessageType.DATA, res };
     }
     // several statements in one piece: what the last one with rows found

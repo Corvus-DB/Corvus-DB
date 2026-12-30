@@ -51,6 +51,20 @@ test("changes on production are confirmed, with the number of rows", async () =>
     assert.deepEqual(mock.warnings, []);
 });
 
+test("changes in the results are always confirmed on production", async () => {
+    const statements = ["update item set a = 1"], unseen = { title: "Save", statements }, at = await node({});
+    await QueryUnit.runQuery("select 1", at, { viewId: "r" });
+    ran = [];
+    await say("mutate", "r", { statements, unseen });
+    assert.deepEqual([ran, last().type], [["begin", ...statements, "commit"], "MUTATED"]);
+    await node({ environment: "production" }); // since the tab was opened
+    ran = [];
+    await say("mutate", "r", { statements, unseen });
+    assert.deepEqual([ran, mock.posted.slice(-2).map(({ type, content }) => [type, content.guard?.environment ?? content])], [[], [["DATABASE", "production"], ["REVIEW", unseen]]]);
+    await say("mutate", "r", { statements });
+    assert.deepEqual(ran, ["begin", ...statements, "commit"]);
+});
+
 test("a read-only connection refuses changes, wherever they come from", async () => {
     const at = await node({ readOnly: true }), guarded = protect(fresh(), at);
     await assert.rejects(QueryUnit.queryPromise(guarded, "delete from item", false), /shop is read-only/);

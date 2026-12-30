@@ -44,7 +44,7 @@ const dialectOf = (dbType: string) => dbType == DatabaseType.MARIADB ? MariaSQL 
 /** What runs: the selection, or the statement with the cursor when there are several. */
 const partOf = (state: EditorState, dbType: string): { text: string; from: number; to: number } | undefined => {
     const { from, to, empty, head } = state.selection.main;
-    return !empty ? { text: state.sliceDoc(from, to), from, to } : isSql(dbType) ? statementAt(state.doc.toString(), head) : undefined;
+    return !empty ? { text: state.sliceDoc(from, to), from, to } : isSql(dbType) ? statementAt(state.doc.toString(), head, dbType) : undefined;
 };
 const mark = Decoration.mark({ class: "sql-now" });
 
@@ -75,7 +75,7 @@ export function SqlBox({ tab: { id, draft, dbType }, onStep, handle }: { tab: Re
                     history(), drawSelection(), closeBrackets(), bracketMatching(), keymap.of([...historyKeymap, ...defaultKeymap]), look, EditorView.lineWrapping, tooltips({ parent: document.body, position: "fixed" }),
                     EditorView.contentAttributes.of({ "aria-label": "Query", title: "Ctrl or Cmd and a click on a table opens its definition" }),
                     EditorView.decorations.compute(["doc", "selection"], state => { // which of several runs
-                        const part = state.selection.main.empty && isSql(dbType) ? statementAt(state.doc.toString(), state.selection.main.head) : undefined;
+                        const part = state.selection.main.empty && isSql(dbType) ? statementAt(state.doc.toString(), state.selection.main.head, dbType) : undefined;
                         return part && part.to > part.from && state.doc.toString().trim().replace(/;$/, "").length > part.text.length ? Decoration.set(mark.range(part.from, part.to)) : Decoration.none;
                     }),
                     EditorView.updateListener.of(({ docChanged, state }) => {

@@ -36,8 +36,8 @@ export class RunMarks implements vscode.Disposable {
     dispose() { this.parts.forEach(part => part.dispose()); }
 
     /** Prepares the marks of a run with this many statements, in place of the ones they had. */
-    static begin({ document, range }: Origin, count: number) {
-        const start = range ? document.offsetAt(range.start) : 0, found = statementsAt(document.getText(range)).map(({ from, to }): Mark => ({ from: start + from, to: start + to }));
+    static begin({ document, range }: Origin, count: number, dbType: string) {
+        const start = range ? document.offsetAt(range.start) : 0, found = statementsAt(document.getText(range), dbType).map(({ from, to }): Mark => ({ from: start + from, to: start + to }));
         if (!found.length) return undefined;
         const own = found.length == count ? found : [{ from: found[0].from, to: found.at(-1)!.to }]; // sent as a whole
         this.marks.set(document, [...(this.marks.get(document) ?? []).filter(mark => !own.some(({ from, to }) => mark.from < to && mark.to > from)), ...own]);

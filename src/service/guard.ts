@@ -92,7 +92,7 @@ export async function mayChange(node: Node, statements: string[], { about, offer
         `${nameOf(node)}${place && place != nameOf(node) ? ` › ${place}` : ""}`,
         about ?? shorten(changing),
         count != null && `${count.toLocaleString()} ${count == 1 ? "row matches" : "rows match"} now.`,
-        isSql(node.dbType) && changing.some(isUnsafe) && "There is no WHERE: this changes every row of a table.",
+        isSql(node.dbType) && changing.some(sql => isUnsafe(sql, node.dbType)) && "There is no WHERE: this changes every row of a table.",
     ].filter(Boolean).join("\n\n");
     const run = "Run on production", transaction = offerTransaction && hasTransactions(node.dbType);
     const answer = await vscode.window.showWarningMessage(changing.length > 1 ? `This runs ${changing.length} changes on production.` : "This changes production.", { modal: true, detail }, ...transaction ? [run, IN_TRANSACTION] : [run]);
@@ -109,7 +109,7 @@ const PATIENCE = 3000;
 
 /** How many rows an UPDATE or DELETE is about, if the server can tell soon. Asked through a connection of its own, which is dropped when it takes too long. */
 async function rowsOf(node: Node, statements: string[]): Promise<number | undefined> {
-    const sql = statements.length == 1 && affectedSql(splitStatements(statements[0])[0] ?? "", node.dbType);
+    const sql = statements.length == 1 && affectedSql(splitStatements(statements[0], node.dbType)[0] ?? "", node.dbType);
     if (!sql) return undefined;
     const sessionId = `${node.getConnectId()}@count`;
     let timer: NodeJS.Timeout;

@@ -2,7 +2,7 @@
   "name": "corvus-db",
   "displayName": "Corvus DB: SQL and NoSQL Database Client",
   "description": "MySQL, PostgreSQL, SQL Server, Oracle, SQLite, MongoDB, Redis, Elasticsearch, Snowflake and many more databases, with queues, files and servers in the same list, and still growing. Results open in the bottom panel.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "publisher": "LxanderCorvus",
   "repository": {
     "type": "git",
@@ -1893,6 +1893,11 @@
             "type": "boolean",
             "default": true,
             "description": "Bring the result tabs back after a restart. Their queries run again only when you ask."
+          },
+          "corvusDB.result.confirmChanges": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show the statements and ask before changes made in the results are saved. Production connections always ask."
           },
           "corvusDB.result.sqlBox": {
             "type": "boolean",
